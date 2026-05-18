@@ -105,7 +105,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ id: st
             const isDue = due && new Date(due) <= now && state !== "new";
 
             return (
-              <Link key={row.verse} href={`/learn/${ch}/${row.verse}`} className="card" style={{
+              <Link key={row.verse} href={`/verse/${ch}/${row.verse}`} className="card" style={{
                 padding: "12px 14px",
                 display: "grid",
                 gridTemplateColumns: "40px 1fr 14px",

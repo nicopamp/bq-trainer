@@ -83,12 +83,16 @@ A drill mode where the quizzer is shown the first portion of a verse and must sp
 _Avoid_: completion mode
 
 **Type-out Mode**:
-A drill mode where the quizzer types the full verse from memory. Graded word-perfect (strict). The primary competition-readiness training mode.
+A drill mode where the quizzer types the full verse from memory. Graded with a 95% word-overlap pass threshold (binary Good/Again); punctuation is ignored. The primary competition-readiness training mode. The 95% threshold absorbs minor typos without blurring the pass/fail line into a gradient — voice modes carry that nuance instead.
 _Avoid_: typing mode, keyboard mode
 
 **Ref-to-verse Mode**:
 A drill mode where the quizzer is given a reference and must recite the full verse aloud. Graded with ASR Tolerance (lenient word-overlap).
 _Avoid_: recitation mode
+
+**Verse Detail Page**:
+A dedicated page (reached from the chapter verse list) that shows the full KJV text of a single verse alongside three CTAs: Drill this verse, Learn this verse (only when not yet graduated), and Reset progress. Reset returns the verse to `new` state with FSRS fields cleared; the reviews audit log is preserved.
+_Avoid_: verse view, verse modal, verse popup
 
 **Adaptive Reference Input**:
 A mechanic within Audio Mode where the reference response format changes based on verse mastery — multiple-choice for newer verses, free-type for verses the quizzer has more experience with. Reduces scaffolding as confidence grows.
@@ -115,7 +119,7 @@ Display-only state for a verse that is overdue by more than stability × 1.5. No
 _Avoid_: expired, overdue
 
 **Word-Perfect**:
-The strict grading standard applied to Type-out Mode: the quizzer's typed answer must match the KJV text exactly. Voice modes use ASR Tolerance instead. Word-perfect is the training ideal that all modes aim toward, but only Type-out enforces it mechanically.
+The training ideal that all drill modes aim toward: the quizzer's answer matches the KJV text exactly. Type-out Mode enforces this most closely (95% word-overlap threshold, binary pass/fail, punctuation ignored). Voice modes use ASR Tolerance instead. Word-perfect is the competition standard for Quotation Questions.
 _Avoid_: exact match, accurate
 
 **ASR Tolerance**:

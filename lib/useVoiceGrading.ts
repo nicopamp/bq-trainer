@@ -29,7 +29,10 @@ export function useVoiceGrading(target: string, options?: Options): VoiceGrading
 
   const { startListening, transcript, isListening, isSupported } = useSpeechRecognition({
     onFinal: (said) => setGradeResult(gradeVoice(said, target)),
-    onError: options?.onError,
+    onError: () => {
+      setVoiceUnavailable(true);
+      options?.onError?.();
+    },
   });
 
   const start = () => {

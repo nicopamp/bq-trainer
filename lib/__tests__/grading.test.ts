@@ -7,10 +7,21 @@ describe("gradeTypeOut", () => {
     expect(result.pass).toBe(true);
     expect(result.accuracy).toBe(1);
     expect(result.wordResults).toEqual([
-      { word: "in", correct: true },
+      { word: "In", correct: true },
       { word: "the", correct: true },
       { word: "beginning", correct: true },
     ]);
+  });
+
+  it("wordResults preserve original capitalization and punctuation from target", () => {
+    const result = gradeTypeOut("the lord is my shepherd", "The Lord is my shepherd;");
+    expect(result.wordResults[0].word).toBe("The");
+    expect(result.wordResults[1].word).toBe("Lord");
+    expect(result.wordResults[4].word).toBe("shepherd;");
+    // matching still works despite the difference
+    expect(result.wordResults[0].correct).toBe(true);
+    expect(result.wordResults[1].correct).toBe(true);
+    expect(result.wordResults[4].correct).toBe(true);
   });
 
   it("missing one early word shifts positions but bag-of-words accuracy is correct", () => {
@@ -43,7 +54,7 @@ describe("gradeTypeOut", () => {
     const result = gradeTypeOut("In a beginning", "In the beginning");
     expect(result.pass).toBe(false);
     expect(result.wordResults[1]).toEqual({ word: "the", correct: false });
-    expect(result.wordResults[0]).toEqual({ word: "in", correct: true });
+    expect(result.wordResults[0]).toEqual({ word: "In", correct: true });
     expect(result.wordResults[2]).toEqual({ word: "beginning", correct: true });
   });
 

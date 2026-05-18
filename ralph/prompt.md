@@ -39,7 +39,7 @@ Use /tdd to complete the task.
 Before committing, run the feedback loops:
 
 - `npm run test` to run the tests
-- `npm run typecheck` to run the type checker
+- `npm run type-check` to run the type checker
 
 # COMMIT
 
@@ -56,5 +56,5 @@ If the task is complete, mark the issue as closed.
 If the task is not complete, add a note to the issue file with what was done.
 
 # FINAL RULES
-
+DO NOT MERGE ANY PRs UNTIL EXPRESSLEY TOLD TO DO SO.
 ONLY WORK ON A SINGLE TASK.

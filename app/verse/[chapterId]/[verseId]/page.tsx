@@ -5,6 +5,7 @@ import { createClient } from "@/lib/supabase/server";
 import { extractVerse, getActiveBook, getVerseDetail } from "@/lib/supabase/queries";
 import type { VerseState } from "@/lib/supabase/types";
 import { getVerseDetailActions } from "@/lib/verseDetail";
+import { ResetVerseProgressForm } from "./ResetVerseProgressForm";
 
 const stateLabels: Record<VerseState, string> = {
   new: "new",
@@ -71,14 +72,15 @@ export default async function VerseDetailPage({
         </section>
       </main>
 
-      <div className="bottom-bar" style={{ padding: "14px 22px 28px", display: "flex", gap: 10 }}>
+      <div className="bottom-bar" style={{ padding: "14px 22px 28px", display: "flex", flexWrap: "wrap", gap: 10 }}>
         {actions.learnHref ? (
-          <Link href={actions.learnHref} className="btn btn-ghost btn-md" style={{ flex: 1, display: "flex" }}>
+          <Link href={actions.learnHref} className="btn btn-ghost btn-md" style={{ flex: "1 1 140px", display: "flex" }}>
             <Icon name="book" size={16} color="var(--ink)" />
             Learn this verse
           </Link>
         ) : null}
-        <Link href={actions.drillHref} className="btn btn-primary btn-md" style={{ flex: actions.learnHref ? 1.1 : 1, display: "flex" }}>
+        {actions.canReset ? <ResetVerseProgressForm verseId={verse.id} /> : null}
+        <Link href={actions.drillHref} className="btn btn-primary btn-md" style={{ flex: "1 1 150px", display: "flex" }}>
           Drill this verse
           <Icon name="chevron-right" size={16} color="var(--bg)" />
         </Link>

@@ -14,5 +14,6 @@ export function getVerseDetailActions({ chapter, verse, verseId, state }: VerseD
     backHref: `/chapter/${chapter}`,
     drillHref: `/drill?chapter=${chapter}&verse=${verseId}`,
     learnHref: canLearn ? `/learn/${chapter}/${verse}` : null,
+    canReset: state !== "new",
   };
 }

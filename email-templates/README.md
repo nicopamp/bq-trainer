@@ -6,7 +6,8 @@ HTML email templates for Bible Quiz Trainer's transactional emails. These are st
 
 | File | Purpose | Supabase Template Name |
 |------|---------|------------------------|
-| `magic-link.html` | Sign-in via magic link | **Confirm signup** / **Magic Link** |
+| `confirm-signup.html` | First-time account confirmation | **Confirm signup** |
+| `magic-link.html` | Sign-in via magic link | **Magic Link** |
 | `password-reset.html` | Password reset flow | **Reset Password** |
 
 ## How to paste into Supabase
@@ -18,7 +19,10 @@ HTML email templates for Bible Quiz Trainer's transactional emails. These are st
 5. Click **Save**.
 6. Send a test email to verify rendering.
 
-Repeat for each environment (production and preview each have a separate Supabase project).
+For `confirm-signup.html`, repeat the update in both Supabase projects:
+
+- Production project for `bq-trainer.bridgeviewchristian.com`
+- Preview project for Vercel-generated preview URLs
 
 ## Template variables
 

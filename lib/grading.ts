@@ -84,11 +84,12 @@ export interface GradeResult {
 
 /** Type-out grading: position-sensitive word-by-word comparison, passes at ≥ 95% overlap. */
 export function gradeTypeOut(input: string, target: string): GradeResult {
+  const originalWords = target.split(/\s+/).filter(Boolean);
   const targetWords = normalizeWords(target);
   const inputWords = normalizeWords(input);
   if (targetWords.length === 0) return { pass: true, accuracy: 1, wordResults: [] };
   const wordResults = targetWords.map((word, i) => ({
-    word,
+    word: originalWords[i] ?? word,
     correct: inputWords[i] === word,
   }));
   const correct = wordResults.filter((r) => r.correct).length;

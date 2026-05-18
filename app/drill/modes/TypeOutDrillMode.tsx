@@ -18,8 +18,6 @@ export function TypeOutDrillMode({ header, item, vref, onResult, shortcuts }: Ty
 
   const handleCheck = () => {
     setSubmitted(true);
-    const result = gradeAttempt("type_out", typed, item.text);
-    onResult(result.grade);
   };
 
   // Register grade shortcuts when grade buttons appear after submission

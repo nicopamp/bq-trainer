@@ -55,6 +55,23 @@ describe("gradeTypeOut", () => {
     expect(result.pass).toBe(false);
     expect(result.accuracy).toBe(0);
   });
+
+  // 95% threshold boundary tests (ADR-0001 amended 2026-05-18)
+  it("1 wrong word out of 20 (95% overlap) → pass", () => {
+    const target = "a b c d e f g h i j k l m n o p q r s t";
+    const input  = "a b c d e f g h i j k l m n o p q r s X";
+    const result = gradeTypeOut(input, target);
+    expect(result.pass).toBe(true);
+    expect(result.accuracy).toBeCloseTo(0.95);
+  });
+
+  it("2 wrong words out of 20 (90% overlap) → fail", () => {
+    const target = "a b c d e f g h i j k l m n o p q r s t";
+    const input  = "a b c d e f g h i j k l m n o p q r X Y";
+    const result = gradeTypeOut(input, target);
+    expect(result.pass).toBe(false);
+    expect(result.accuracy).toBeCloseTo(0.9);
+  });
 });
 
 describe("RECALL_THRESHOLDS", () => {

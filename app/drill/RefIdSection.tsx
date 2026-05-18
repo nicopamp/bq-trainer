@@ -29,6 +29,10 @@ export function RefIdSection({ item, vref, onAnswered }: Props) {
   const [refInput, setRefInput] = useState("");
   const [refRevealed, setRefRevealed] = useState(false);
 
+  // Placeholder uses a different chapter so it never reveals the answer
+  const exampleChapter = item.chapter === 1 ? 2 : item.chapter - 1;
+  const placeholder = `e.g. ${item.book} ${exampleChapter}:1`;
+
   const refCorrect = isLearning
     ? refSelected === fullVref
     : refInput.trim().toLowerCase() === fullVref.toLowerCase();
@@ -39,16 +43,18 @@ export function RefIdSection({ item, vref, onAnswered }: Props) {
     onAnswered();
   };
 
-  const handleReveal = () => {
+  const handleCheck = () => {
+    if (refInput.trim().length < 2) return;
     setRefRevealed(true);
     onAnswered();
   };
 
   return (
-    <div style={{ marginTop: 10 }}>
-      <div className="eyebrow" style={{ marginBottom: 8, fontSize: 10 }}>identify the reference</div>
+    <div className="card" style={{ padding: "14px 16px", marginTop: 10 }}>
+      <div className="eyebrow" style={{ marginBottom: 12, fontSize: 10 }}>identify the reference</div>
+
       {isLearning ? (
-        <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           {choices.map((choice, i) => {
             const isCorrect = choice === fullVref;
             const isSelected = choice === refSelected;
@@ -63,38 +69,38 @@ export function RefIdSection({ item, vref, onAnswered }: Props) {
               <button
                 key={choice}
                 onClick={() => handleSelect(choice)}
-                style={{ background: bg, border, borderRadius: "var(--r-md)", padding: "10px 14px", display: "flex", alignItems: "center", gap: 10, cursor: refSelected ? "default" : "pointer", color, textAlign: "left", fontFamily: "var(--font-body)", width: "100%" }}
+                style={{ background: bg, border, borderRadius: "var(--r-md)", padding: "12px 14px", display: "flex", alignItems: "center", gap: 12, cursor: refSelected ? "default" : "pointer", color, textAlign: "left", fontFamily: "var(--font-body)", width: "100%" }}
               >
-                <div style={{ width: 20, height: 20, borderRadius: 10, border: refSelected && isCorrect ? "none" : "1.4px solid var(--hairline)", background: refSelected && isCorrect ? "rgba(255,255,255,.2)" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 600, flexShrink: 0 }}>
-                  {refSelected && isCorrect ? <Icon name="check" size={11} color="#fff" strokeWidth={2.4} /> : String.fromCharCode(65 + i)}
+                <div style={{ width: 22, height: 22, borderRadius: 11, border: refSelected && isCorrect ? "none" : "1.4px solid var(--hairline)", background: refSelected && isCorrect ? "rgba(255,255,255,.25)" : "transparent", display: "flex", alignItems: "center", justifyContent: "center", fontSize: 11, fontWeight: 600, flexShrink: 0 }}>
+                  {refSelected && isCorrect
+                    ? <Icon name="check" size={12} color="#fff" strokeWidth={2.4} />
+                    : String.fromCharCode(65 + i)}
                 </div>
-                <span className="t-display" style={{ fontSize: 17, fontWeight: 500 }}>{choice}</span>
+                <span className="t-display" style={{ fontSize: 18, fontWeight: 500 }}>{choice}</span>
               </button>
             );
           })}
         </div>
       ) : (
-        <div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
           <input
             type="text"
             value={refInput}
             onChange={(e) => !refRevealed && setRefInput(e.target.value)}
+            onKeyDown={(e) => e.key === "Enter" && handleCheck()}
             disabled={refRevealed}
-            placeholder={`e.g. ${item.book} 1:1`}
-            style={{ width: "100%", padding: "10px 14px", background: "var(--paper)", border: "1px solid var(--hairline)", borderRadius: "var(--r-lg)", fontSize: 16, fontFamily: "var(--font-display)", color: "var(--ink)", outline: "none" }}
+            placeholder={placeholder}
+            style={{ width: "100%", padding: "10px 14px", background: "var(--bg-deep)", border: "1px solid var(--hairline)", borderRadius: "var(--r-md)", fontSize: 16, fontFamily: "var(--font-display)", color: "var(--ink)", outline: "none" }}
           />
-          {!refRevealed && (
+          {!refRevealed ? (
             <button
-              className="btn btn-primary"
-              style={{ width: "100%", marginTop: 8 }}
-              onClick={handleReveal}
-              disabled={refInput.trim().length < 3}
+              onClick={handleCheck}
+              style={{ width: "100%", padding: "10px 0", borderRadius: "var(--r-md)", border: "none", cursor: refInput.trim().length < 2 ? "default" : "pointer", background: "var(--saffron-500)", color: "#fff", fontSize: 14, fontFamily: "var(--font-body)", fontWeight: 600, opacity: refInput.trim().length < 2 ? 0.4 : 1, transition: "opacity 150ms" }}
             >
               Check
             </button>
-          )}
-          {refRevealed && (
-            <div style={{ marginTop: 8, padding: "10px 14px", borderRadius: "var(--r-md)", background: refCorrect ? "var(--leaf-500)" : "var(--rust-500)", color: "#fff", fontSize: 13, fontWeight: 600 }}>
+          ) : (
+            <div style={{ padding: "10px 14px", borderRadius: "var(--r-md)", background: refCorrect ? "var(--leaf-500)" : "var(--rust-500)", color: "#fff", fontSize: 14, fontWeight: 600 }}>
               {refCorrect ? "Correct!" : `Answer: ${fullVref}`}
             </div>
           )}

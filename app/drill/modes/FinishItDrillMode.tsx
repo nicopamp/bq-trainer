@@ -45,12 +45,14 @@ export function FinishItDrillMode({ header, item, vref, isLast, onResult, shortc
         <div className="t-display" style={{ fontSize: 26, lineHeight: 1.1, marginTop: 2 }}>Speak the rest aloud</div>
       </div>
 
-      <div style={{ padding: "0 22px", marginBottom: 14, position: "relative", zIndex: 1 }}>
-        <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 12px", background: "var(--ink)", color: "#fff", borderRadius: 999 }}>
-          <div className="t-mono" style={{ fontSize: 10, color: "var(--saffron-300)", letterSpacing: "0.1em" }}>ACTS</div>
-          <div className="t-display" style={{ fontSize: 14, fontStyle: "italic" }}>{vref}</div>
+      {!gradeConfirmed && (
+        <div style={{ padding: "0 22px", marginBottom: 14, position: "relative", zIndex: 1 }}>
+          <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 12px", background: "var(--ink)", color: "#fff", borderRadius: 999 }}>
+            <div className="t-mono" style={{ fontSize: 10, color: "var(--saffron-300)", letterSpacing: "0.1em" }}>ACTS</div>
+            <div className="t-display" style={{ fontSize: 14, fontStyle: "italic" }}>{vref}</div>
+          </div>
         </div>
-      </div>
+      )}
 
       <div className="screen-scroll" style={{ padding: "0 22px", position: "relative", zIndex: 1 }}>
         <div className="card" style={{ padding: "24px 20px", minHeight: 200 }}>

@@ -185,12 +185,13 @@ function ChunkStep({ text, chunks, vref, backHref, book, onNext, saving }: {
           </div>
         </div>
 
-        <div style={{ marginTop: 14, display: "flex", gap: 10, padding: "12px 14px", background: "var(--saffron-50)", borderRadius: "var(--r-md)", border: "1px solid var(--saffron-100)" }}>
+        <div aria-label="How the phrase builder works" style={{ marginTop: 14, display: "flex", gap: 10, padding: "12px 14px", background: "var(--saffron-50)", borderRadius: "var(--r-md)", border: "1px solid var(--saffron-100)" }}>
           <Icon name="sparkles" size={16} color="var(--saffron-700)" />
-          <div style={{ fontSize: 12, lineHeight: 1.4, color: "var(--ink-soft)" }}>
-            <span style={{ fontWeight: 600, color: "var(--saffron-700)" }}>How it works: </span>
-            say the highlighted phrase aloud. Each time you tap &ldquo;Got it,&rdquo; a new phrase is added — but you must say <em>all previous phrases plus the new one</em> from the beginning. Building cumulatively locks in word order so you can recall the whole verse in competition.
-          </div>
+          <ul style={{ margin: 0, paddingLeft: 16, fontSize: 12, lineHeight: 1.4, color: "var(--ink-soft)" }}>
+            <li><strong style={{ color: "var(--saffron-700)" }}>Say the highlighted phrase aloud</strong></li>
+            <li><strong style={{ color: "var(--saffron-700)" }}>Tap &quot;Got it&quot; to unlock the next phrase</strong> — but restart from the beginning each time</li>
+            <li><strong style={{ color: "var(--saffron-700)" }}>Building cumulatively locks in word order</strong> for competition recall</li>
+          </ul>
         </div>
       </div>
 

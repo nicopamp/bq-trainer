@@ -10,6 +10,7 @@ export interface DrillModeProps {
   header: React.ReactNode;
   item: DrillItem;
   vref: string;
+  isLast: boolean;
   onResult: (grade: 1 | 2 | 3 | 4, transcript?: string, accuracy?: number) => void;
   shortcuts: ShortcutRef;
 }

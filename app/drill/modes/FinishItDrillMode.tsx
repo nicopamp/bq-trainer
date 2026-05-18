@@ -5,7 +5,7 @@ import { Icon } from "@/components/ui/Icon";
 import { useVoiceGrading } from "@/lib/useVoiceGrading";
 import type { DrillModeProps } from "../drillTypes";
 
-export function FinishItDrillMode({ header, item, vref, onResult, shortcuts }: DrillModeProps) {
+export function FinishItDrillMode({ header, item, vref, isLast, onResult, shortcuts }: DrillModeProps) {
   const words = item.text.split(" ");
   const showCount = Math.min(3, Math.floor(words.length * 0.25));
   const prompt = words.slice(0, showCount).join(" ");
@@ -84,7 +84,7 @@ export function FinishItDrillMode({ header, item, vref, onResult, shortcuts }: D
           </button>
         ) : autoGrade !== null && (
           <button className="btn btn-saffron btn-lg" style={{ flex: 1 }} onClick={() => onResult(autoGrade, transcript || undefined, gradeResult?.accuracy ?? undefined)}>
-            Next <Icon name="chevron-right" size={18} color="#fff" />
+            {isLast ? "Results" : "Next"} <Icon name="chevron-right" size={18} color="#fff" />
           </button>
         )}
       </div>

@@ -6,7 +6,7 @@ import { speakCue, stopSpeaking } from "@/lib/tts";
 import { useVoiceGrading } from "@/lib/useVoiceGrading";
 import type { DrillModeProps } from "../drillTypes";
 
-export function AudioDrillMode({ header, item, vref, onResult, shortcuts }: DrillModeProps) {
+export function AudioDrillMode({ header, item, vref, isLast, onResult, shortcuts }: DrillModeProps) {
   const [phase, setPhase] = useState<"listen" | "speak" | "ref">("listen");
   const [isPlaying, setIsPlaying] = useState(false);
   const [confirmedGrade, setConfirmedGrade] = useState<1 | 2 | 3 | 4>(1);
@@ -228,7 +228,7 @@ export function AudioDrillMode({ header, item, vref, onResult, shortcuts }: Dril
       {refAnswered && (
         <div className="bottom-bar bottom-bar-dark" style={{ padding: "14px 22px 28px" }}>
           <button className="btn btn-saffron btn-lg" style={{ width: "100%" }} onClick={() => onResult(confirmedGrade, transcript || undefined, gradeResult?.accuracy ?? undefined)}>
-            Next <Icon name="chevron-right" size={18} color="#fff" />
+            {isLast ? "Results" : "Next"} <Icon name="chevron-right" size={18} color="#fff" />
           </button>
         </div>
       )}

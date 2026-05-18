@@ -214,7 +214,7 @@ export function DrillClient({ items }: Props) {
     <DrillHeader idx={idx} total={total} progress={progress} onBack={() => router.back()} />
   );
 
-  const modeProps = { key: idx, header, item: current, vref, onResult: handleResult, shortcuts: shortcutRef as ShortcutRef };
+  const modeProps = { key: idx, header, item: current, vref, isLast: idx === total - 1, onResult: handleResult, shortcuts: shortcutRef as ShortcutRef };
 
   let modeContent: React.ReactNode;
   switch (current.mode) {

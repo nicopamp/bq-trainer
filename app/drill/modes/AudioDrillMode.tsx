@@ -109,33 +109,33 @@ export function AudioDrillMode({ header, item, vref, isLast, onResult, shortcuts
           <div className="t-display" style={{ fontSize: 28, lineHeight: 1.1, fontWeight: 500, color: "#fff" }}>Complete the verse</div>
           <div style={{ fontSize: 13, color: "rgba(255,255,255,.55)", marginTop: 4 }}>Speak the rest aloud after the opening words</div>
         </div>
-        <div className="screen-scroll" style={{ padding: "0 22px", position: "relative", zIndex: 1, flex: 1, display: "flex", flexDirection: "column" }}>
-          <div style={{ background: "rgba(255,255,255,.04)", border: "1px solid rgba(255,255,255,.08)", borderRadius: "var(--r-xl)", padding: 20, marginBottom: 14 }}>
-            <div className="eyebrow" style={{ color: "rgba(255,255,255,.4)", marginBottom: 6, fontSize: 10 }}>
+        <div className="screen-scroll" style={{ padding: "0 22px", position: "relative", zIndex: 1, flex: 1, display: "flex", flexDirection: "column", gap: 10 }}>
+          <div style={{ background: "rgba(255,255,255,.04)", border: "1px solid rgba(255,255,255,.08)", borderRadius: "var(--r-lg)", padding: "12px 16px" }}>
+            <div className="eyebrow" style={{ color: "rgba(255,255,255,.4)", marginBottom: 4, fontSize: 10 }}>
               {gradeResult !== null ? "full verse" : "opening words"}
             </div>
-            <div className="t-display-italic" style={{ fontSize: 18, color: "rgba(255,255,255,.8)", lineHeight: 1.4 }}>
+            <div className="t-display-italic" style={{ fontSize: 15, color: "rgba(255,255,255,.8)", lineHeight: 1.45 }}>
               &ldquo;{gradeResult !== null ? item.text : cueText}&rdquo;
             </div>
           </div>
 
           {transcript && (
-            <div style={{ marginBottom: 14, padding: "12px 16px", borderRadius: "var(--r-md)", background: "rgba(255,255,255,.05)" }}>
+            <div style={{ padding: "12px 16px", borderRadius: "var(--r-lg)", background: "rgba(255,255,255,.05)", border: "1px solid rgba(255,255,255,.08)" }}>
               <div className="eyebrow" style={{ color: "rgba(255,255,255,.4)", marginBottom: 4, fontSize: 10 }}>you said</div>
-              <div style={{ fontSize: 14, color: "rgba(255,255,255,.7)", fontStyle: "italic" }}>{transcript}</div>
+              <div style={{ fontSize: 15, color: "rgba(255,255,255,.7)", fontStyle: "italic", lineHeight: 1.45 }}>{transcript}</div>
             </div>
           )}
 
           {showManualGrade && (
-            <div style={{ padding: "14px 18px", borderRadius: "var(--r-md)", background: gradeResult?.pass ? "var(--leaf-500)" : "var(--rust-500)", color: "#fff" }}>
-              <div style={{ fontWeight: 600, marginBottom: 8 }}>
+            <div style={{ padding: "12px 16px", borderRadius: "var(--r-lg)", background: gradeResult?.pass ? "var(--leaf-500)" : "var(--rust-500)", color: "#fff" }}>
+              <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
                 {gradeResult !== null
                   ? `${gradeResult.pass ? "Well done!" : "Not quite"} · ${Math.round(gradeResult.accuracy * 100)}% accuracy`
                   : "Grade manually"}
               </div>
-              <div style={{ display: "flex", gap: 8 }}>
+              <div style={{ display: "flex", gap: 6 }}>
                 {([1, 2, 3, 4] as const).map((g) => (
-                  <button key={g} onClick={() => handleManualGrade(g)} className="btn btn-sm" style={{ flex: 1, background: "rgba(255,255,255,.18)", color: "#fff", border: "1px solid rgba(255,255,255,.3)" }}>
+                  <button key={g} onClick={() => handleManualGrade(g)} style={{ flex: 1, padding: "7px 4px", fontSize: 13, fontFamily: "var(--font-body)", fontWeight: 500, background: "rgba(255,255,255,.18)", color: "#fff", border: "1px solid rgba(255,255,255,.3)", borderRadius: "var(--r-md)", cursor: "pointer" }}>
                     {["Again", "Hard", "Good", "Easy"][g - 1]}
                   </button>
                 ))}

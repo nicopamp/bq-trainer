@@ -24,6 +24,12 @@ npm run seed         # fetch Acts 1–9 KJV from bible-api.com and upsert into S
 
 To run the seed script you also need `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` (in addition to the anon key used at runtime).
 
+## Standards
+
+- **Coding conventions:** `docs/standards/coding.md` — TypeScript, component patterns, naming, styling, data access, comments.
+- **ADRs:** `docs/adr/` — architectural decisions. Use `docs/adr/template.md` for new ones.
+- **Issue templates:** `.github/ISSUE_TEMPLATE/` — bug, feature, chore. Feature issues gain a `needs-prd` label when they need design-before-implementation.
+
 ## Architecture
 
 **Stack:** Next.js 15 App Router · TypeScript · Supabase (Postgres + Auth) · ts-fsrs · Web Speech API
@@ -48,7 +54,7 @@ To run the seed script you also need `SUPABASE_SERVICE_ROLE_KEY` in `.env.local`
 **Learn flow (5 steps):**
 `LearnReadClient` in `app/learn/.../LearnReadClient.tsx` tracks local step state. Each step is a separate inner component (`ReadStep`, `ChunkStep`, `TraceStep`, `RecallStep`, `GraduateStep`). Graduation calls `advanceLearnStep(verseId, 5)` which sets state → `review` and seeds initial FSRS fields.
 
-**Drill modes:** Audio (pick-the-ref multiple choice), Finish-it (speak the rest), Type-out (keyboard), Ref-to-verse (speak from ref). All live in `app/drill/DrillClient.tsx`. Voice grading uses the Web Speech API; fall back to manual grade buttons when unavailable.
+**Drill modes:** Audio (hear Verse Cue → complete verse aloud → identify reference; reference is multiple-choice in `learning` state, free-type in `review` state), Finish-it (shown opening words → speak the rest), Type-out (type full verse from memory), Ref-to-verse (given reference → recite full verse aloud). All live in `app/drill/DrillClient.tsx`. Voice grading uses the Web Speech API; fall back to manual grade buttons when unavailable.
 
 **FSRS state machine:**
 - `new` → `learning` on first learn step
@@ -87,4 +93,4 @@ Default five-label vocabulary (`needs-triage`, `needs-info`, `ready-for-agent`, 
 
 ### Domain docs
 
-Single-context layout — one `CONTEXT.md` + `docs/adr/` at the repo root (neither exists yet). See `docs/agents/domain.md`.
+Single-context layout — one `CONTEXT.md` + `docs/adr/` at the repo root. See `docs/agents/domain.md`.

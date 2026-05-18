@@ -1,11 +1,7 @@
-# ADR 0006: Security baseline
-
-**Status:** Accepted  
-**Date:** 2026-05-15
+# Security baseline
 
 ## Context
-
-As BQ Trainer grows from prototype to production, several low-cost security gaps are worth closing now:
+As BQ Trainer moved from prototype to production, several low-cost security gaps were worth closing:
 
 - Server actions trusted their TypeScript types at runtime — a crafted call could supply `grade: 99`, a 10 MB transcript, or an out-of-range chapter number.
 - No security headers shipped (no HSTS, X-Frame-Options, CSP, Permissions-Policy).
@@ -15,103 +11,82 @@ As BQ Trainer grows from prototype to production, several low-cost security gaps
 - The `verses` table had no write restriction on the `authenticated` role — the public read-only nature was implied, not enforced.
 - No SAST, secret scanning, or structured dependency management in CI.
 
-**Threat model: casual abuse and accidental footguns.** BQ Trainer is a hobby app with a small known user base, no payments, and minimal PII (email, name, church, quiz category). We defend against:
+**Threat model: casual abuse and accidental footguns.** BQ Trainer is a hobby app with a small known user base, no payments, and minimal PII (email, name, church, quiz category). We defend against curious authenticated users poking server actions, bot abuse of auth surfaces, dependency drift introducing CVEs, and accidental RLS regressions. We are not defending against determined attackers, nation-states, or insider threats.
 
-- Curious authenticated users poking server actions with out-of-range input.
-- Bot abuse of auth surfaces.
-- Dependency drift introducing known CVEs.
-- Accidental RLS regressions from future migrations.
+## Decision
+Adopt a lightweight security baseline covering input validation (Zod + DB constraints), HTTP security headers, auth surface hardening, explicit RLS policies, and CI-integrated scanning (CodeQL, Gitleaks, Dependabot). Scoped to the threat model above.
 
-We are **not** defending against determined attackers, nation-states, or insider threats. This explicitly drives several "no" decisions below.
-
-## Decisions
+## Implementation decisions
 
 ### 1. Zod validation at every server-action boundary, DB CHECK constraints as backstop
 
-**Accepted over:** DB-only validation (application error messages would be opaque) or app-only validation (no backstop if a future code path bypasses the schema).
-
-Zod schemas live in `lib/actions/schemas.ts`. Each server action calls `schema.parse(input)` as its first line. TypeScript parameter types are inferred with `z.infer<typeof …>` — schema and type stay in sync by construction. DB CHECK constraints mirror the critical invariants (grade range, learn step range, string lengths) so the DB rejects abuse even from code paths that don't go through the server actions.
+Zod schemas live in `lib/actions/schemas.ts`. Each server action calls `schema.parse(input)` as its first line. TypeScript parameter types are inferred with `z.infer<typeof …>`. DB CHECK constraints mirror critical invariants so the DB rejects abuse even from code paths that bypass the server actions.
 
 Key caps: `grade` ∈ {1,2,3,4}; `transcript` ≤ 2000 chars; `durationMs` 0–600 000; `accuracy` 0–1; `nextStep` 0–5; event `name` 1–80 chars; `endChapter` 1–150; profile `fullName` 1–80 chars; `church` 1–120 chars.
 
+**Accepted over:** DB-only validation (opaque application errors) or app-only validation (no backstop if a future code path bypasses the schema).
+
 ### 2. Baseline security headers in `next.config.ts`
 
-Applied to all routes:
-
-- `Strict-Transport-Security: max-age=63072000; includeSubDomains; preload`
-- `X-Frame-Options: DENY`
-- `X-Content-Type-Options: nosniff`
-- `Referrer-Policy: strict-origin-when-cross-origin`
-- `Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=()`
+Applied to all routes: `Strict-Transport-Security`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy: strict-origin-when-cross-origin`, `Permissions-Policy: microphone=(self), camera=(), geolocation=(), payment=(), usb=()`.
 
 **Accepted over:** individual route-level headers — a single place is easier to audit and less likely to be missed on new routes.
 
 ### 3. Content-Security-Policy in Report-Only mode first
 
+The codebase uses `style={{…}}` inline styles and Next.js inlines hydration data into `<script>` tags. Enforcing CSP immediately would require `'unsafe-inline'` for both or a large refactor. Report-Only mode lets us observe violations across all flows before deciding whether to enforce.
+
+The `connect-src` directive is built from `NEXT_PUBLIC_SUPABASE_URL` at build time. Flip to `Content-Security-Policy` after one quiet week of observation in DevTools.
+
 **Accepted over:** enforcing CSP on day one.
 
-The codebase uses extensive `style={{…}}` inline styles and Next.js inlines hydration data into `<script>` tags. Enforcing CSP immediately would require `'unsafe-inline'` for both `style-src` and `script-src` (which CSP already needs) or a large refactor. Report-Only mode lets us observe violations across all flows — sign-in, Learn, all four Drill modes including mic + TTS, Progress, Settings — before deciding whether to enforce or loosen.
+### 4. Double-gated test sign-in route
 
-The `connect-src` directive is built from `NEXT_PUBLIC_SUPABASE_URL` at build time so preview and production each get their own Supabase host. No `report-uri` initially — violations are observable via DevTools console. Flip to `Content-Security-Policy` in a follow-up PR after one quiet week of observation.
+The route requires both `NODE_ENV !== "production"` and a constant-time match against `E2E_TEST_SECRET` (from the `x-test-secret` header). Returns 404 on failure so the endpoint's existence is not acknowledged.
 
-### 4. Double-gated test sign-in route (defense in depth over single env check)
-
-**Accepted over:** relying solely on `NODE_ENV !== "production"`.
-
-A single misconfigured environment variable (e.g., `NODE_ENV` not set) would silently open the route. The route now also requires a constant-time match against `E2E_TEST_SECRET` (read from the `x-test-secret` request header). Returns 404 on failure so the endpoint's existence is not acknowledged to unauthorized callers. See issue #65.
+**Accepted over:** relying solely on `NODE_ENV` — a single misconfiguration would silently open the route.
 
 ### 5. Path-only validation on auth callback redirect (`safeNextPath`)
 
-`lib/auth/safeRedirect.ts` exports `safeNextPath(raw, fallback?)`. It returns the fallback (`/home`) unless `raw` starts with a single `/`, does not start with `//` or `/\`, and is not an absolute URL. Used by `/auth/callback` to prevent the `next` parameter from being used as an open redirect.
+`lib/auth/safeRedirect.ts` exports `safeNextPath(raw, fallback?)`. Returns the fallback (`/home`) unless `raw` starts with a single `/`, does not start with `//` or `/\`, and is not an absolute URL.
 
 ### 6. Explicit `USING … WITH CHECK` on every RLS policy; revoke writes on `verses`
 
-**Accepted over:** relying on Postgres implicit fallback.
+Every RLS policy on user tables is rewritten to `USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id)`. `REVOKE INSERT, UPDATE, DELETE ON verses FROM authenticated` enforces the read-only nature of the KJV source table.
 
-Every RLS policy on `user_verses`, `reviews`, `sessions`, `streaks`, `events`, and `profiles` is rewritten to `USING (auth.uid() = user_id) WITH CHECK (auth.uid() = user_id)`. Intent is explicit. `REVOKE INSERT, UPDATE, DELETE ON verses FROM authenticated` enforces the read-only nature of the KJV source table. See issue #63.
+**Accepted over:** relying on Postgres implicit fallback from `USING` to `WITH CHECK`.
 
 ### 7. CodeQL + Gitleaks in CI; `npm audit` as non-blocking warning; `SERVICE_ROLE_KEY` guard
 
-**Accepted over:** Semgrep, Snyk, Socket.dev.
+CodeQL (GitHub-native, free for public repos) and Gitleaks cover the most important classes of bugs without a paid dependency. `npm audit --audit-level=high` runs as a non-blocking warning. A CI step greps `app/ lib/ components/` for `SERVICE_ROLE` and fails on match. Dependabot opens weekly grouped PRs (prod deps, dev deps, Actions).
 
-At this scale, CodeQL (GitHub-native, free for public repos) and Gitleaks (lightweight secrets scanner) cover the most important classes of bugs (XSS, unsafe redirects, prototype pollution, secret leakage) without adding a paid dependency. `npm audit --audit-level=high` runs as a non-blocking warning so CVEs are surfaced without blocking shipping. A CI step greps `app/ lib/ components/` for `SERVICE_ROLE` and fails on match so the service role key can never be accidentally imported into app code. Dependabot opens weekly grouped PRs (one for prod deps, one for dev, one for Actions).
-
-**Explicitly rejected:** Semgrep (overkill for a hobby project), Snyk/Socket.dev (paid tiers needed for useful signal), DAST, SBOM, commit signing, CSP `report-uri` endpoint.
+**Explicitly rejected:** Semgrep (overkill), Snyk/Socket.dev (paid tiers needed for useful signal), DAST, SBOM, commit signing, CSP `report-uri` endpoint.
 
 ### 8. No app-side rate limiting
 
-**Accepted over:** Upstash / Vercel KV rate limiting.
+Supabase's built-in auth rate limits are sufficient at current scale. Adding KV introduces a paid dependency not warranted until the user base grows significantly.
 
-Supabase's built-in auth rate limits are sufficient at current scale. Adding KV introduces a paid dependency and operational surface area that is not warranted until the user base grows significantly.
+## Alternatives considered
+Deferring security hardening to a future milestone — rejected because the cost of retrofitting input validation and RLS clarity grows with codebase size, and the specific gaps were low-effort to close at the time. Per-decision alternatives are noted inline above.
+
+## Consequences
+- The calculus above changes if the user base grows beyond hobby scale (add rate limiting), payments are added (PCI-DSS scope change), multi-tenant features arrive (audit every cross-user data path), or an actual abuse incident occurs.
+- CSP Report-Only should be flipped to enforcement after one quiet week of observation.
 
 ## Manual settings (outside the codebase)
-
-The repo owner must apply the following once at the repository level in GitHub Settings → Code security:
+The repo owner must apply once in GitHub Settings → Code security:
 
 - **Enable Secret scanning** — GitHub's partner-backed scanner catches common secret patterns at push time.
-- **Enable Push protection** — Blocks pushes that contain detected secrets before they reach the remote.
+- **Enable Push protection** — Blocks pushes that contain detected secrets.
 
-These are not automatable via code and are documented here so they are not forgotten. ADR 0006 is the authoritative reminder.
+These are not automatable via code. This ADR is the authoritative reminder.
 
 ## Related issues
-
-The decisions above were implemented across the following issues on the #61 security baseline PRD:
-
 - #62 — Zod validation at server-action boundaries + DB CHECK constraints
 - #63 — Explicit RLS policies (USING + WITH CHECK) + revoke writes on `verses`
-- #64 — Baseline security headers (HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy)
+- #64 — Baseline security headers
 - #65 — Double-gated `/api/test/sign-in` with `E2E_TEST_SECRET`
 - #66 — Safe redirect validation on `/auth/callback`
 - #67 — Content-Security-Policy in Report-Only mode
 - #68 — CI scanning (CodeQL, Gitleaks, `npm audit`, `SERVICE_ROLE_KEY` guard, Dependabot)
 - #69 — This ADR and `SECURITY.md`
-
-## When to revisit
-
-The calculus above changes under any of these conditions:
-
-- **User base grows beyond hobby scale** — add app-side rate limiting (Upstash / Vercel KV), consider WAF.
-- **Payments are added** — PCI-DSS scope changes the threat model substantially; engage a security consultant.
-- **Multi-tenant features arrive** (coach/team visibility, shared events) — audit every cross-user data path; RLS policies may need to be tenant-aware.
-- **An actual abuse incident occurs** — triage the vector, add targeted mitigations, and document learnings in a follow-up ADR.
-- **CSP Report-Only produces one quiet week** — flip `Content-Security-Policy-Report-Only` to `Content-Security-Policy` in `next.config.ts`.

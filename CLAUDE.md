@@ -81,6 +81,21 @@ The preview Supabase has `https://bq-trainer-*-nicopamps-projects.vercel.app/**`
 
 GitHub Actions secrets (`NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`) exist only for the CI build check and point to production. They do not affect deployments — Vercel's per-environment variables are the source of truth.
 
+## Releasing
+
+Releases are batched — cut when a meaningful feature set is complete, not on every PR merge. `1.0.0` = MVP.
+
+**Between releases:** Add entries to the `[Unreleased]` section of `CHANGELOG.md` as PRs merge. Use Keep a Changelog categories: `Added`, `Changed`, `Fixed`, `Removed`.
+
+**To cut a release:**
+1. Open a release PR on a branch (e.g. `release-v1.1.0`)
+2. In `CHANGELOG.md`: rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD`, add a new empty `[Unreleased]` section above it, and update the comparison links at the bottom
+3. Bump `"version"` in `package.json` to match
+4. Merge the PR (CI must pass)
+5. After merge: `gh release create vX.Y.Z --title "vX.Y.Z" --notes "$(sed -n '/^## \[X.Y.Z\]/,/^## \[/p' CHANGELOG.md | head -n -1)"`
+
+Or more simply: `gh release create vX.Y.Z` and paste the `CHANGELOG.md` section as the release notes.
+
 ## Agent skills
 
 ### Issue tracker

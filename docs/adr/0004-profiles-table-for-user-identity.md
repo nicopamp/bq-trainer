@@ -1,7 +1,15 @@
 # Profiles table for user identity data
 
-User identity data (full name, quiz category, church) is stored in a dedicated `profiles` table in Postgres rather than in Supabase auth user metadata (`user.user_metadata`).
+## Context
+User identity data (full name, quiz category, church) needs a storage location. The app is expected to grow toward team and coach features that require typed, relational data. The two candidate locations are Supabase auth user metadata and a dedicated Postgres table.
 
-Auth metadata is an untyped JSON blob with no schema enforcement, no RLS-style access control beyond auth ownership, and no foreign-key relationships. As the app grows to include team features, coach visibility, and richer profile data, the profiles table gives us typed columns, proper constraints, and the ability to join against other tables (e.g. a future `teams` table referencing `profiles.user_id`). The migration cost of moving from auth metadata to a table later would be painful.
+## Decision
+Store user identity data in a dedicated `profiles` table in Postgres. The row is created by a server action at the end of onboarding, not by a DB trigger.
 
-The profile row is created by a server action at the end of onboarding (not by a DB trigger), because the row should only exist once the user has actually provided their data. A trigger would insert an empty row that must be immediately updated — wrong semantics for required fields.
+## Alternatives considered
+- **Supabase auth user metadata** — rejected because it is an untyped JSON blob with no schema enforcement, no RLS-style access control beyond auth ownership, and no foreign-key relationships. Migrating away from it once data accumulates would be painful.
+- **DB trigger to auto-create profile row** — rejected because a trigger would insert an empty row immediately on user creation, wrong semantics for required fields (name, church) that should only exist once the user has provided them.
+
+## Consequences
+- `profiles` supports typed columns, constraints, and future joins (e.g., a `teams` table referencing `profiles.user_id`).
+- A profile row only exists after onboarding completes — any code that reads profile data must handle the case where onboarding was abandoned mid-flow.

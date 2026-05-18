@@ -10,6 +10,8 @@ export function AudioDrillMode({ header, item, vref, onResult, shortcuts }: Dril
   const [phase, setPhase] = useState<"listen" | "speak" | "ref">("listen");
   const [isPlaying, setIsPlaying] = useState(false);
   const [confirmedGrade, setConfirmedGrade] = useState<1 | 2 | 3 | 4>(1);
+  const [retriesLeft, setRetriesLeft] = useState(3);
+  const [showAttemptFeedback, setShowAttemptFeedback] = useState(false);
   const [refSelected, setRefSelected] = useState<string | null>(null);
   const [refInput, setRefInput] = useState("");
   const [refRevealed, setRefRevealed] = useState(false);
@@ -37,6 +39,10 @@ export function AudioDrillMode({ header, item, vref, onResult, shortcuts }: Dril
     if (autoGrade !== null) setConfirmedGrade(autoGrade);
   }, [autoGrade]);
 
+  useEffect(() => {
+    if (gradeResult !== null) setShowAttemptFeedback(true);
+  }, [gradeResult]);
+
   // Register grade shortcuts in speak phase when grade buttons are visible
   useEffect(() => {
     const sc = shortcuts.current;
@@ -60,6 +66,7 @@ export function AudioDrillMode({ header, item, vref, onResult, shortcuts }: Dril
       stopSpeaking();
       setIsPlaying(false);
     }
+    setShowAttemptFeedback(false);
     setPhase("speak");
     if (!voiceUnavailable) start();
   };
@@ -67,6 +74,12 @@ export function AudioDrillMode({ header, item, vref, onResult, shortcuts }: Dril
   const handleManualGrade = (g: 1 | 2 | 3 | 4) => {
     setConfirmedGrade(g);
     setPhase("ref");
+  };
+
+  const handleTryAgain = () => {
+    setRetriesLeft((current) => Math.max(0, current - 1));
+    setShowAttemptFeedback(false);
+    if (!voiceUnavailable) start();
   };
 
   // ── Listen phase ──
@@ -129,6 +142,12 @@ export function AudioDrillMode({ header, item, vref, onResult, shortcuts }: Dril
                   ? `${gradeResult.pass ? "Well done!" : "Not quite"} · ${Math.round(gradeResult.accuracy * 100)}% accuracy`
                   : "Grade manually"}
               </div>
+              {gradeResult !== null && showAttemptFeedback && (
+                <div style={{ marginBottom: 12, padding: "10px 12px", borderRadius: "var(--r-sm)", background: "rgba(255,255,255,.14)" }}>
+                  <div className="eyebrow" style={{ color: "rgba(255,255,255,.72)", marginBottom: 4, fontSize: 10 }}>full verse</div>
+                  <div className="t-display-italic" style={{ fontSize: 17, lineHeight: 1.45 }}>&ldquo;{item.text}&rdquo;</div>
+                </div>
+              )}
               <div style={{ display: "flex", gap: 8 }}>
                 {([1, 2, 3, 4] as const).map((g) => (
                   <button key={g} onClick={() => handleManualGrade(g)} className="btn btn-sm" style={{ flex: 1, background: "rgba(255,255,255,.18)", color: "#fff", border: "1px solid rgba(255,255,255,.3)" }}>
@@ -136,11 +155,20 @@ export function AudioDrillMode({ header, item, vref, onResult, shortcuts }: Dril
                   </button>
                 ))}
               </div>
+              {gradeResult !== null && showAttemptFeedback && !gradeResult.pass && retriesLeft > 0 && (
+                <button
+                  className="btn btn-sm"
+                  style={{ width: "100%", marginTop: 10, background: "rgba(255,255,255,.92)", color: "var(--ink)", border: "none" }}
+                  onClick={handleTryAgain}
+                >
+                  Try again
+                </button>
+              )}
             </div>
           )}
         </div>
         <div className="bottom-bar bottom-bar-dark" style={{ padding: "16px 22px 28px", display: "flex", gap: 10 }}>
-          {gradeResult !== null || voiceUnavailable ? (
+          {(gradeResult !== null && showAttemptFeedback && (gradeResult.pass || retriesLeft === 0)) || voiceUnavailable ? (
             <button className="btn btn-saffron btn-lg" style={{ flex: 1 }} onClick={() => setPhase("ref")}>
               Identify the reference <Icon name="chevron-right" size={18} color="#fff" />
             </button>

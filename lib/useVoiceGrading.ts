@@ -36,6 +36,7 @@ export function useVoiceGrading(target: string, options?: Options): VoiceGrading
   });
 
   const start = () => {
+    setGradeResult(null);
     if (!isSupported) { setVoiceUnavailable(true); return; }
     startListening();
   };

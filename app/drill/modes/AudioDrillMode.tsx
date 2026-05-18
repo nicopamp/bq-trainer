@@ -111,8 +111,12 @@ export function AudioDrillMode({ header, item, vref, onResult, shortcuts }: Dril
         </div>
         <div className="screen-scroll" style={{ padding: "0 22px", position: "relative", zIndex: 1, flex: 1, display: "flex", flexDirection: "column" }}>
           <div style={{ background: "rgba(255,255,255,.04)", border: "1px solid rgba(255,255,255,.08)", borderRadius: "var(--r-xl)", padding: 20, marginBottom: 14 }}>
-            <div className="eyebrow" style={{ color: "rgba(255,255,255,.4)", marginBottom: 6, fontSize: 10 }}>opening words</div>
-            <div className="t-display-italic" style={{ fontSize: 18, color: "rgba(255,255,255,.8)", lineHeight: 1.4 }}>&ldquo;{cueText}&rdquo;</div>
+            <div className="eyebrow" style={{ color: "rgba(255,255,255,.4)", marginBottom: 6, fontSize: 10 }}>
+              {gradeResult !== null ? "full verse" : "opening words"}
+            </div>
+            <div className="t-display-italic" style={{ fontSize: 18, color: "rgba(255,255,255,.8)", lineHeight: 1.4 }}>
+              &ldquo;{gradeResult !== null ? item.text : cueText}&rdquo;
+            </div>
           </div>
 
           {transcript && (

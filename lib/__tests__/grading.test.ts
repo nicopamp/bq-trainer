@@ -13,6 +13,23 @@ describe("gradeTypeOut", () => {
     ]);
   });
 
+  it("1 wrong word out of 20 (95% overlap) → pass", () => {
+    // 19/20 correct words = 95% → should pass at the new threshold
+    const target = "a b c d e f g h i j k l m n o p q r s t";
+    const input  = "a b c d e f g h i j k l m n o p q r s X";
+    const result = gradeTypeOut(input, target);
+    expect(result.pass).toBe(true);
+    expect(result.accuracy).toBeCloseTo(0.95);
+  });
+
+  it("2 wrong words out of 20 (90% overlap) → fail", () => {
+    const target = "a b c d e f g h i j k l m n o p q r s t";
+    const input  = "a b c d e f g h i j k l m n o p q r X Y";
+    const result = gradeTypeOut(input, target);
+    expect(result.pass).toBe(false);
+    expect(result.accuracy).toBeCloseTo(0.9);
+  });
+
   it("one word wrong → fail, that word flagged incorrect", () => {
     const result = gradeTypeOut("In a beginning", "In the beginning");
     expect(result.pass).toBe(false);

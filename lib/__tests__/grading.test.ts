@@ -13,6 +13,16 @@ describe("gradeTypeOut", () => {
     ]);
   });
 
+  it("missing one early word shifts positions but bag-of-words accuracy is correct", () => {
+    // Bug repro: typed "This treatise have I made…" vs "the former treatise have I made…"
+    // Position-sensitive gives 0%; bag-of-words should give 16/18 ≈ 89% → fail, not 0%
+    const target = "the former treatise have I made o Theophilus of all that Jesus began both to do and teach";
+    const input  = "This treatise have I made o Theophilus of all that Jesus began both to do and teach";
+    const result = gradeTypeOut(input, target);
+    expect(result.accuracy).toBeGreaterThan(0.8);
+    expect(result.pass).toBe(false); // 16/18 ≈ 88.9% < 95%
+  });
+
   it("1 wrong word out of 20 (95% overlap) → pass", () => {
     const target = "a b c d e f g h i j k l m n o p q r s t";
     const input  = "a b c d e f g h i j k l m n o p q r s X";

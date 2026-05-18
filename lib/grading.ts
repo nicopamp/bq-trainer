@@ -82,17 +82,20 @@ export interface GradeResult {
   wordResults: Array<{ word: string; correct: boolean }>;
 }
 
-/** Word-perfect grading for TypeOut mode. Position-sensitive word-by-word comparison. */
+/** Grading for TypeOut mode. Bag-of-words overlap; passes at ≥ 95% (ADR-0001). Extra input words count against accuracy. */
 export function gradeTypeOut(input: string, target: string): GradeResult {
   const targetWords = normalizeWords(target);
   const inputWords = normalizeWords(input);
   if (targetWords.length === 0) return { pass: true, accuracy: 1, wordResults: [] };
-  const wordResults = targetWords.map((word, i) => ({
-    word,
-    correct: inputWords[i] === word,
-  }));
+  const inputCounts = new Map<string, number>();
+  for (const w of inputWords) inputCounts.set(w, (inputCounts.get(w) ?? 0) + 1);
+  const wordResults = targetWords.map((word) => {
+    const count = inputCounts.get(word) ?? 0;
+    if (count > 0) { inputCounts.set(word, count - 1); return { word, correct: true }; }
+    return { word, correct: false };
+  });
   const correct = wordResults.filter((r) => r.correct).length;
-  // Extra input words beyond target count against accuracy (strict word-perfect)
+  // Extra input words beyond target count against accuracy
   const denominator = Math.max(targetWords.length, inputWords.length);
   const accuracy = correct / denominator;
   return { pass: accuracy >= 0.95, accuracy, wordResults };

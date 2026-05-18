@@ -18,7 +18,7 @@ export interface AttemptResult {
 
 /**
  * Route a drill attempt to the correct grader and return a normalised result.
- * Type-out → binary Good/Again (word-perfect, ADR-0001).
+ * Type-out → binary Good/Again (≥ 95% word overlap, ADR-0001).
  * Voice modes → 4-level grade via ASR Tolerance mapping (ADR-0001).
  */
 export function gradeAttempt(
@@ -95,7 +95,7 @@ export function gradeTypeOut(input: string, target: string): GradeResult {
   // Extra input words beyond target count against accuracy (strict word-perfect)
   const denominator = Math.max(targetWords.length, inputWords.length);
   const accuracy = correct / denominator;
-  return { pass: accuracy === 1, accuracy, wordResults };
+  return { pass: accuracy >= 0.95, accuracy, wordResults };
 }
 
 /** ASR-tolerant grading for voice modes. Bag-of-words overlap, passes at ≥ 0.75. */

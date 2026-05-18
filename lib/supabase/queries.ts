@@ -35,6 +35,18 @@ export interface ChapterVerseRow {
     | null;
 }
 
+export interface VerseDetailRow {
+  id: number;
+  book: string;
+  chapter: number;
+  verse: number;
+  text: string;
+  user_verses:
+    | { state: VerseState; learn_step: number; due_at: string | null; stability: number | null }
+    | { state: VerseState; learn_step: number; due_at: string | null; stability: number | null }[]
+    | null;
+}
+
 /** Extract the joined verse object from a Supabase lateral join result. */
 export function extractVerse<T>(v: T | T[] | null): T | null {
   if (!v) return null;
@@ -60,7 +72,7 @@ export async function getDueVerses(
       .select("verse_id, state, due_at, verses(id, book, chapter, verse, text)")
       .eq("user_id", userId)
       .eq("verse_id", verseId)
-      .in("state", ["review", "mastered", "learning"])
+      .in("state", ["new", "learning", "review", "mastered"])
       .limit(1);
   } else if (chapter) {
     query = supabase
@@ -135,6 +147,27 @@ export async function getChapterVerses(
     .eq("user_verses.user_id", userId)
     .order("verse");
   return (data as ChapterVerseRow[]) ?? [];
+}
+
+/** Fetch one verse and its user state for the detail page. */
+export async function getVerseDetail(
+  supabase: SupabaseClient,
+  userId: string,
+  chapter: number,
+  verse: number,
+  book = "Acts"
+): Promise<VerseDetailRow | null> {
+  const { data } = await supabase
+    .from("verses")
+    .select("id, book, chapter, verse, text, user_verses(state, learn_step, due_at, stability)")
+    .eq("chapter", chapter)
+    .eq("verse", verse)
+    .eq("book", book)
+    .eq("translation", "KJV")
+    .eq("user_verses.user_id", userId)
+    .single();
+
+  return (data as VerseDetailRow) ?? null;
 }
 
 /** Fetch all verses for the given chapters (used to compute Verse Cues). */

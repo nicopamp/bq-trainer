@@ -18,7 +18,7 @@ export interface AttemptResult {
 
 /**
  * Route a drill attempt to the correct grader and return a normalised result.
- * Type-out → binary Good/Again (word-perfect, ADR-0001).
+ * Type-out → binary Good/Again (≥ 95% word overlap, ADR-0001).
  * Voice modes → 4-level grade via ASR Tolerance mapping (ADR-0001).
  */
 export function gradeAttempt(
@@ -82,20 +82,25 @@ export interface GradeResult {
   wordResults: Array<{ word: string; correct: boolean }>;
 }
 
-/** Word-perfect grading for TypeOut mode. Position-sensitive word-by-word comparison. */
+/** Grading for TypeOut mode. Bag-of-words overlap; passes at ≥ 95% (ADR-0001). Extra input words count against accuracy. */
 export function gradeTypeOut(input: string, target: string): GradeResult {
   const targetWords = normalizeWords(target);
+  const originalTargetWords = target.split(/\s+/).filter(Boolean);
   const inputWords = normalizeWords(input);
   if (targetWords.length === 0) return { pass: true, accuracy: 1, wordResults: [] };
-  const wordResults = targetWords.map((word, i) => ({
-    word,
-    correct: inputWords[i] === word,
-  }));
+  const inputCounts = new Map<string, number>();
+  for (const w of inputWords) inputCounts.set(w, (inputCounts.get(w) ?? 0) + 1);
+  const wordResults = targetWords.map((word, i) => {
+    const display = originalTargetWords[i];
+    const count = inputCounts.get(word) ?? 0;
+    if (count > 0) { inputCounts.set(word, count - 1); return { word: display, correct: true }; }
+    return { word: display, correct: false };
+  });
   const correct = wordResults.filter((r) => r.correct).length;
-  // Extra input words beyond target count against accuracy (strict word-perfect)
+  // Extra input words beyond target count against accuracy
   const denominator = Math.max(targetWords.length, inputWords.length);
   const accuracy = correct / denominator;
-  return { pass: accuracy === 1, accuracy, wordResults };
+  return { pass: accuracy >= 0.95, accuracy, wordResults };
 }
 
 /** ASR-tolerant grading for voice modes. Bag-of-words overlap, passes at ≥ 0.75. */

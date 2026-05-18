@@ -7,17 +7,54 @@ describe("gradeTypeOut", () => {
     expect(result.pass).toBe(true);
     expect(result.accuracy).toBe(1);
     expect(result.wordResults).toEqual([
-      { word: "in", correct: true },
+      { word: "In", correct: true },
       { word: "the", correct: true },
       { word: "beginning", correct: true },
     ]);
+  });
+
+  it("wordResults preserve original capitalization and punctuation from target", () => {
+    const result = gradeTypeOut("the lord is my shepherd", "The Lord is my shepherd;");
+    expect(result.wordResults[0].word).toBe("The");
+    expect(result.wordResults[1].word).toBe("Lord");
+    expect(result.wordResults[4].word).toBe("shepherd;");
+    // matching still works despite the difference
+    expect(result.wordResults[0].correct).toBe(true);
+    expect(result.wordResults[1].correct).toBe(true);
+    expect(result.wordResults[4].correct).toBe(true);
+  });
+
+  it("missing one early word shifts positions but bag-of-words accuracy is correct", () => {
+    // Bug repro: typed "This treatise have I made…" vs "the former treatise have I made…"
+    // Position-sensitive gives 0%; bag-of-words should give 16/18 ≈ 89% → fail, not 0%
+    const target = "the former treatise have I made o Theophilus of all that Jesus began both to do and teach";
+    const input  = "This treatise have I made o Theophilus of all that Jesus began both to do and teach";
+    const result = gradeTypeOut(input, target);
+    expect(result.accuracy).toBeGreaterThan(0.8);
+    expect(result.pass).toBe(false); // 16/18 ≈ 88.9% < 95%
+  });
+
+  it("1 wrong word out of 20 (95% overlap) → pass", () => {
+    const target = "a b c d e f g h i j k l m n o p q r s t";
+    const input  = "a b c d e f g h i j k l m n o p q r s X";
+    const result = gradeTypeOut(input, target);
+    expect(result.pass).toBe(true);
+    expect(result.accuracy).toBeCloseTo(0.95);
+  });
+
+  it("2 wrong words out of 20 (90% overlap) → fail", () => {
+    const target = "a b c d e f g h i j k l m n o p q r s t";
+    const input  = "a b c d e f g h i j k l m n o p q r X Y";
+    const result = gradeTypeOut(input, target);
+    expect(result.pass).toBe(false);
+    expect(result.accuracy).toBeCloseTo(0.9);
   });
 
   it("one word wrong → fail, that word flagged incorrect", () => {
     const result = gradeTypeOut("In a beginning", "In the beginning");
     expect(result.pass).toBe(false);
     expect(result.wordResults[1]).toEqual({ word: "the", correct: false });
-    expect(result.wordResults[0]).toEqual({ word: "in", correct: true });
+    expect(result.wordResults[0]).toEqual({ word: "In", correct: true });
     expect(result.wordResults[2]).toEqual({ word: "beginning", correct: true });
   });
 

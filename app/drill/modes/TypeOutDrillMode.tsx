@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { gradeAttempt } from "@/lib/grading";
+import { RefIdSection } from "../RefIdSection";
 import type { DrillModeProps } from "../drillTypes";
 
 // TypeOutDrillMode has a distinct onResult signature — no transcript or accuracy
@@ -10,9 +11,11 @@ interface TypeOutProps extends Omit<DrillModeProps, "onResult"> {
   onResult: (grade: 1 | 2 | 3 | 4) => void;
 }
 
-export function TypeOutDrillMode({ header, item, vref, onResult, shortcuts }: TypeOutProps) {
+export function TypeOutDrillMode({ header, item, vref, isLast, onResult, shortcuts }: TypeOutProps) {
   const [typed, setTyped] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [confirmedGrade, setConfirmedGrade] = useState<1 | 2 | 3 | 4 | null>(null);
+  const [refAnswered, setRefAnswered] = useState(false);
 
   const gradeResult = submitted ? gradeAttempt("type_out", typed, item.text) : null;
 
@@ -20,13 +23,13 @@ export function TypeOutDrillMode({ header, item, vref, onResult, shortcuts }: Ty
     setSubmitted(true);
   };
 
-  // Register grade shortcuts when grade buttons appear after submission
+  // Register grade shortcuts when grade buttons appear — sets grade, does not advance
   useEffect(() => {
     const sc = shortcuts.current;
     if (!gradeResult) { sc.grade = null; return; }
-    sc.grade = (g) => onResult(g);
+    sc.grade = (g) => setConfirmedGrade(g);
     return () => { sc.grade = null; };
-  }, [gradeResult, shortcuts, onResult]);
+  }, [gradeResult, shortcuts]);
 
   return (
     <div className="bqt-screen">
@@ -74,19 +77,31 @@ export function TypeOutDrillMode({ header, item, vref, onResult, shortcuts }: Ty
             <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>{Math.round(gradeResult.accuracy * 100)}% accuracy</div>
             <div style={{ display: "flex", gap: 6 }}>
               {(["Again", "Hard", "Good", "Easy"] as const).map((label, i) => (
-                <button key={label} onClick={() => onResult((i + 1) as 1 | 2 | 3 | 4)} style={{ flex: 1, padding: "7px 4px", fontSize: 13, fontFamily: "var(--font-body)", fontWeight: 500, background: "rgba(255,255,255,.18)", color: "#fff", border: "1px solid rgba(255,255,255,.3)", borderRadius: "var(--r-md)", cursor: "pointer" }}>
+                <button
+                  key={label}
+                  onClick={() => setConfirmedGrade((i + 1) as 1 | 2 | 3 | 4)}
+                  style={{ flex: 1, padding: "7px 4px", fontSize: 13, fontFamily: "var(--font-body)", fontWeight: 500, background: confirmedGrade === i + 1 ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.18)", color: "#fff", border: confirmedGrade === i + 1 ? "1px solid rgba(255,255,255,.7)" : "1px solid rgba(255,255,255,.3)", borderRadius: "var(--r-md)", cursor: "pointer" }}
+                >
                   {label}
                 </button>
               ))}
             </div>
           </div>
         )}
+
+        {submitted && (
+          <RefIdSection item={item} vref={vref} onAnswered={() => setRefAnswered(true)} />
+        )}
       </div>
 
       <div className="bottom-bar" style={{ padding: "16px 22px 28px" }}>
-        {!submitted && (
+        {!submitted ? (
           <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={handleCheck} disabled={typed.trim().length < 5}>
             Check <Icon name="check" size={18} color="var(--bg)" />
+          </button>
+        ) : confirmedGrade !== null && refAnswered && (
+          <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => onResult(confirmedGrade)}>
+            {isLast ? "Results" : "Next"} <Icon name="chevron-right" size={18} color="var(--bg)" />
           </button>
         )}
       </div>

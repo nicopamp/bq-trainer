@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { useVoiceGrading } from "@/lib/useVoiceGrading";
+import { RefIdSection } from "../RefIdSection";
 import type { DrillModeProps } from "../drillTypes";
 
 export function FinishItDrillMode({ header, item, vref, isLast, onResult, shortcuts }: DrillModeProps) {
@@ -16,13 +17,23 @@ export function FinishItDrillMode({ header, item, vref, isLast, onResult, shortc
 
   const displayTranscript = transcript || (voiceUnavailable ? "(voice not available — tap grade)" : "");
 
-  // Register grade shortcuts when grade buttons are visible
+  const [confirmedGrade, setConfirmedGrade] = useState<1 | 2 | 3 | 4 | null>(null);
+  const [refAnswered, setRefAnswered] = useState(false);
+
+  // Auto-confirm grade when voice grading completes
+  useEffect(() => {
+    if (autoGrade !== null && confirmedGrade === null) setConfirmedGrade(autoGrade);
+  }, [autoGrade, confirmedGrade]);
+
+  const gradeConfirmed = confirmedGrade !== null;
+
+  // Register grade shortcuts — sets confirmedGrade, does not advance
   useEffect(() => {
     const sc = shortcuts.current;
     if (!showManualGrade) { sc.grade = null; return; }
-    sc.grade = (g) => onResult(g, transcript || undefined, gradeResult?.accuracy ?? undefined);
+    sc.grade = (g) => setConfirmedGrade(g);
     return () => { sc.grade = null; };
-  }, [showManualGrade, shortcuts, onResult, transcript, gradeResult]);
+  }, [showManualGrade, shortcuts]);
 
   return (
     <div className="bqt-screen">
@@ -56,20 +67,28 @@ export function FinishItDrillMode({ header, item, vref, isLast, onResult, shortc
         </div>
 
         {showManualGrade && (
-          <div style={{ marginTop: 14, padding: "14px 18px", borderRadius: "var(--r-md)", background: gradeResult?.pass ? "var(--leaf-500)" : "var(--rust-500)", color: "#fff" }}>
-            <div style={{ fontWeight: 600, marginBottom: 4 }}>
+          <div style={{ marginTop: 10, padding: "12px 16px", borderRadius: "var(--r-lg)", background: gradeResult?.pass ? "var(--leaf-500)" : "var(--rust-500)", color: "#fff" }}>
+            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>
               {gradeResult !== null
                 ? `${gradeResult.pass ? "Well done!" : "Not quite"} · ${Math.round(gradeResult.accuracy * 100)}% accuracy`
                 : "Grade manually"}
             </div>
-            <div style={{ display: "flex", gap: 8, marginTop: 10 }}>
+            <div style={{ display: "flex", gap: 6 }}>
               {([1, 2, 3, 4] as const).map((g) => (
-                <button key={g} onClick={() => onResult(g, transcript || undefined, gradeResult?.accuracy ?? undefined)} className="btn btn-sm" style={{ flex: 1, background: "rgba(255,255,255,.18)", color: "#fff", border: "1px solid rgba(255,255,255,.3)" }}>
+                <button
+                  key={g}
+                  onClick={() => setConfirmedGrade(g)}
+                  style={{ flex: 1, padding: "7px 4px", fontSize: 13, fontFamily: "var(--font-body)", fontWeight: 500, background: confirmedGrade === g ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.18)", color: "#fff", border: confirmedGrade === g ? "1px solid rgba(255,255,255,.7)" : "1px solid rgba(255,255,255,.3)", borderRadius: "var(--r-md)", cursor: "pointer" }}
+                >
                   {["Again", "Hard", "Good", "Easy"][g - 1]}
                 </button>
               ))}
             </div>
           </div>
+        )}
+
+        {gradeConfirmed && (
+          <RefIdSection item={item} vref={vref} onAnswered={() => setRefAnswered(true)} />
         )}
       </div>
 
@@ -82,8 +101,12 @@ export function FinishItDrillMode({ header, item, vref, isLast, onResult, shortc
             <Icon name="mic-fill" size={20} color="#fff" />
             <span className="t-display" style={{ fontSize: 16 }}>{isListening ? "Listening…" : "Tap & speak"}</span>
           </button>
-        ) : autoGrade !== null && (
-          <button className="btn btn-saffron btn-lg" style={{ flex: 1 }} onClick={() => onResult(autoGrade, transcript || undefined, gradeResult?.accuracy ?? undefined)}>
+        ) : gradeConfirmed && refAnswered && (
+          <button
+            className="btn btn-saffron btn-lg"
+            style={{ flex: 1 }}
+            onClick={() => onResult(confirmedGrade, transcript || undefined, gradeResult?.accuracy ?? undefined)}
+          >
             {isLast ? "Results" : "Next"} <Icon name="chevron-right" size={18} color="#fff" />
           </button>
         )}

@@ -32,16 +32,11 @@ export function AudioDrillMode({ header, item, vref, isLast, onResult, shortcuts
   const { start, isListening, transcript, gradeResult, autoGrade, voiceUnavailable, showManualGrade } =
     useVoiceGrading(remainder || item.text);
 
-  // Sync confirmed grade whenever voice grading completes
-  useEffect(() => {
-    if (autoGrade !== null) setConfirmedGrade(autoGrade);
-  }, [autoGrade]);
-
-  // Register grade shortcuts in speak phase when grade buttons are visible
+  // Register grade shortcuts in speak phase — sets grade only, does not advance
   useEffect(() => {
     const sc = shortcuts.current;
     if (phase !== "speak" || !showManualGrade) { sc.grade = null; return; }
-    sc.grade = (g) => { setConfirmedGrade(g); setPhase("ref"); };
+    sc.grade = (g) => setConfirmedGrade(g);
     return () => { sc.grade = null; };
   }, [phase, showManualGrade, shortcuts]);
 
@@ -62,11 +57,6 @@ export function AudioDrillMode({ header, item, vref, isLast, onResult, shortcuts
     }
     setPhase("speak");
     if (!voiceUnavailable) start();
-  };
-
-  const handleManualGrade = (g: 1 | 2 | 3 | 4) => {
-    setConfirmedGrade(g);
-    setPhase("ref");
   };
 
   // ── Listen phase ──
@@ -135,7 +125,7 @@ export function AudioDrillMode({ header, item, vref, isLast, onResult, shortcuts
               </div>
               <div style={{ display: "flex", gap: 6 }}>
                 {([1, 2, 3, 4] as const).map((g) => (
-                  <button key={g} onClick={() => handleManualGrade(g)} style={{ flex: 1, padding: "7px 4px", fontSize: 13, fontFamily: "var(--font-body)", fontWeight: 500, background: "rgba(255,255,255,.18)", color: "#fff", border: "1px solid rgba(255,255,255,.3)", borderRadius: "var(--r-md)", cursor: "pointer" }}>
+                  <button key={g} onClick={() => setConfirmedGrade(g)} style={{ flex: 1, padding: "7px 4px", fontSize: 13, fontFamily: "var(--font-body)", fontWeight: 500, background: confirmedGrade === g ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.18)", color: "#fff", border: confirmedGrade === g ? "1px solid rgba(255,255,255,.7)" : "1px solid rgba(255,255,255,.3)", borderRadius: "var(--r-md)", cursor: "pointer" }}>
                     {["Again", "Hard", "Good", "Easy"][g - 1]}
                   </button>
                 ))}
@@ -144,11 +134,11 @@ export function AudioDrillMode({ header, item, vref, isLast, onResult, shortcuts
           )}
         </div>
         <div className="bottom-bar bottom-bar-dark" style={{ padding: "16px 22px 28px", display: "flex", gap: 10 }}>
-          {gradeResult !== null || voiceUnavailable ? (
+          {confirmedGrade !== null ? (
             <button className="btn btn-saffron btn-lg" style={{ flex: 1 }} onClick={() => setPhase("ref")}>
               Identify the reference <Icon name="chevron-right" size={18} color="#fff" />
             </button>
-          ) : (
+          ) : (gradeResult !== null || voiceUnavailable) ? null : (
             <button
               style={{ flex: 1, height: 56, borderRadius: 32, border: "none", cursor: "pointer", background: isListening ? "var(--leaf-500)" : "var(--rust-500)", color: "#fff", display: "flex", alignItems: "center", justifyContent: "center", gap: 10 }}
               onClick={start}

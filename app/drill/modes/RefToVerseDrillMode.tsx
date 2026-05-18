@@ -5,8 +5,9 @@ import { Icon } from "@/components/ui/Icon";
 import { useVoiceGrading } from "@/lib/useVoiceGrading";
 import type { DrillModeProps } from "../drillTypes";
 
-export function RefToVerseDrillMode({ header, item, vref, onResult, shortcuts }: DrillModeProps) {
+export function RefToVerseDrillMode({ header, item, vref, isLast, onResult, shortcuts }: DrillModeProps) {
   const [revealed, setRevealed] = useState(false);
+  const [confirmedGrade, setConfirmedGrade] = useState<1 | 2 | 3 | 4 | null>(null);
 
   const { start, isListening, transcript, gradeResult, voiceUnavailable } = useVoiceGrading(item.text, {
     onError: () => setRevealed(true),
@@ -24,13 +25,13 @@ export function RefToVerseDrillMode({ header, item, vref, onResult, shortcuts }:
     return () => { sc.reveal = null; };
   }, [revealed, shortcuts]);
 
-  // Grade shortcuts available after reveal
+  // Grade shortcuts — set confirmedGrade only, do not advance
   useEffect(() => {
     const sc = shortcuts.current;
     if (!revealed) { sc.grade = null; return; }
-    sc.grade = (g) => onResult(g, transcript || undefined, gradeResult?.accuracy ?? undefined);
+    sc.grade = (g) => setConfirmedGrade(g);
     return () => { sc.grade = null; };
-  }, [revealed, shortcuts, onResult, transcript, gradeResult]);
+  }, [revealed, shortcuts]);
 
   return (
     <div className="bqt-screen">
@@ -63,11 +64,11 @@ export function RefToVerseDrillMode({ header, item, vref, onResult, shortcuts }:
         )}
 
         {gradeResult !== null && (
-          <div style={{ marginTop: 14, width: "100%", padding: "14px 18px", borderRadius: "var(--r-md)", background: gradeResult.pass ? "var(--leaf-500)" : "var(--rust-500)", color: "#fff" }}>
-            <div style={{ fontWeight: 600, marginBottom: 8 }}>{Math.round(gradeResult.accuracy * 100)}% accuracy</div>
-            <div style={{ display: "flex", gap: 8 }}>
+          <div style={{ marginTop: 10, width: "100%", padding: "12px 16px", borderRadius: "var(--r-lg)", background: gradeResult.pass ? "var(--leaf-500)" : "var(--rust-500)", color: "#fff" }}>
+            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>{Math.round(gradeResult.accuracy * 100)}% accuracy</div>
+            <div style={{ display: "flex", gap: 6 }}>
               {(["Again", "Hard", "Good", "Easy"] as const).map((label, i) => (
-                <button key={label} onClick={() => onResult((i + 1) as 1 | 2 | 3 | 4, transcript || undefined, gradeResult.accuracy)} className="btn btn-sm" style={{ flex: 1, background: "rgba(255,255,255,.18)", color: "#fff", border: "1px solid rgba(255,255,255,.3)" }}>
+                <button key={label} onClick={() => setConfirmedGrade((i + 1) as 1 | 2 | 3 | 4)} style={{ flex: 1, padding: "7px 4px", fontSize: 13, fontFamily: "var(--font-body)", fontWeight: 500, background: confirmedGrade === i + 1 ? "rgba(255,255,255,.35)" : "rgba(255,255,255,.18)", color: "#fff", border: confirmedGrade === i + 1 ? "1px solid rgba(255,255,255,.7)" : "1px solid rgba(255,255,255,.3)", borderRadius: "var(--r-md)", cursor: "pointer" }}>
                   {label}
                 </button>
               ))}
@@ -76,9 +77,9 @@ export function RefToVerseDrillMode({ header, item, vref, onResult, shortcuts }:
         )}
 
         {revealed && gradeResult === null && (
-          <div style={{ marginTop: 14, width: "100%", display: "flex", gap: 8 }}>
+          <div style={{ marginTop: 10, width: "100%", display: "flex", gap: 6 }}>
             {(["Again", "Hard", "Good", "Easy"] as const).map((label, i) => (
-              <button key={label} onClick={() => onResult((i + 1) as 1 | 2 | 3 | 4)} className="btn btn-md" style={{ flex: 1, background: i >= 2 ? "var(--leaf-500)" : "var(--bg-deep)", color: i >= 2 ? "#fff" : "var(--ink)", border: "1px solid var(--hairline)" }}>
+              <button key={label} onClick={() => setConfirmedGrade((i + 1) as 1 | 2 | 3 | 4)} style={{ flex: 1, padding: "7px 4px", fontSize: 13, fontFamily: "var(--font-body)", fontWeight: 500, background: confirmedGrade === i + 1 ? (i >= 2 ? "var(--leaf-600, #4a5c40)" : "var(--ink)") : (i >= 2 ? "var(--leaf-500)" : "var(--bg-deep)"), color: i >= 2 ? "#fff" : "var(--ink)", border: confirmedGrade === i + 1 ? "1px solid var(--ink)" : "1px solid var(--hairline)", borderRadius: "var(--r-md)", cursor: "pointer" }}>
                 {label}
               </button>
             ))}
@@ -86,7 +87,7 @@ export function RefToVerseDrillMode({ header, item, vref, onResult, shortcuts }:
         )}
       </div>
 
-      {!revealed && (
+      {!revealed ? (
         <div className="bottom-bar" style={{ padding: "16px 22px 28px", display: "flex", gap: 10 }}>
           <button className="btn btn-ghost btn-lg" style={{ width: 56, padding: 0 }} onClick={() => setRevealed(true)}>
             <Icon name="eye" size={18} color="var(--ink)" />
@@ -97,6 +98,12 @@ export function RefToVerseDrillMode({ header, item, vref, onResult, shortcuts }:
           >
             <Icon name="mic-fill" size={20} color="#fff" />
             <span className="t-display" style={{ fontSize: 16 }}>{isListening ? "Listening…" : "Speak the verse"}</span>
+          </button>
+        </div>
+      ) : confirmedGrade !== null && (
+        <div className="bottom-bar" style={{ padding: "16px 22px 28px" }}>
+          <button className="btn btn-primary btn-lg" style={{ width: "100%" }} onClick={() => onResult(confirmedGrade, transcript || undefined, gradeResult?.accuracy ?? undefined)}>
+            {isLast ? "Results" : "Next"} <Icon name="chevron-right" size={18} color="var(--bg)" />
           </button>
         </div>
       )}

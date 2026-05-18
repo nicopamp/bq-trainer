@@ -63,6 +63,11 @@ export function findNextLearnVerse(
   return null;
 }
 
+/** Link a specific heatmap cell to the verse detail page. */
+export function getHeatmapVerseHref(chapter: number, verse: number): string {
+  return `/verse/${chapter}/${verse}`;
+}
+
 /** Percentage of this week's reviews graded Good or Easy. */
 export function calculateRecallRate(weekReviews: { grade: number }[]): number {
   if (weekReviews.length === 0) return 0;

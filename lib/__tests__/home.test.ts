@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { allocateDrillModes, findNextLearnVerse, deriveVerseProgress } from "@/lib/home";
+import { allocateDrillModes, findNextLearnVerse, deriveVerseProgress, getHeatmapVerseHref } from "@/lib/home";
 import type { UserVerseStateRow } from "@/lib/supabase/queries";
 import type { VerseState } from "@/lib/supabase/types";
 
@@ -42,6 +42,12 @@ describe("findNextLearnVerse", () => {
   it("returns null when all verses are mastered", () => {
     const verseMap = { 1: { 1: "mastered" as VerseState, 2: "mastered" as VerseState } };
     expect(findNextLearnVerse(verseMap, { 1: 2 })).toBeNull();
+  });
+});
+
+describe("getHeatmapVerseHref", () => {
+  it("routes heatmap cells through the verse detail page", () => {
+    expect(getHeatmapVerseHref(3, 12)).toBe("/verse/3/12");
   });
 });
 

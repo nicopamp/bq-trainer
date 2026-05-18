@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { HMCell } from "./HMCell";
 import type { VerseState } from "@/lib/supabase/types";
-import type { VerseStateMap } from "@/lib/home";
+import { getHeatmapVerseHref, type VerseStateMap } from "@/lib/home";
 
 const optimisticKey = (userId: string) => `bqt_optimistic_states:${userId}`;
 
@@ -72,7 +72,7 @@ export function HeatmapRows({ serverVerseMap, chapterCounts, userId }: Props) {
             </Link>
             <div className="hm-grid">
               {verses.map((lvl, vi) => (
-                <HMCell key={vi} level={lvl} label={`${ch}:${vi + 1}`} href={`/learn/${ch}/${vi + 1}?from=home`} />
+                <HMCell key={vi} level={lvl} label={`${ch}:${vi + 1}`} href={getHeatmapVerseHref(ch, vi + 1)} />
               ))}
             </div>
             <div className="t-mono" style={{ fontSize: 12, color: "var(--ink-soft)", textAlign: "right" }}>{pct}%</div>

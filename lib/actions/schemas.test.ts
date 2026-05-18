@@ -2,6 +2,7 @@ import { describe, it, expect } from "vitest";
 import {
   submitReviewSchema,
   advanceLearnStepSchema,
+  resetVerseProgressSchema,
   createEventSchema,
   updateEventSchema,
   deleteEventSchema,
@@ -74,6 +75,23 @@ describe("advanceLearnStepSchema", () => {
     { label: "verseId string rejected", patch: { verseId: "abc" } },
   ])("$label", ({ patch }) => {
     expect(() => advanceLearnStepSchema.parse({ verseId: 1, nextStep: 0, ...patch })).toThrow();
+  });
+});
+
+// ── resetVerseProgressSchema ───────────────────────────────────────────────
+
+describe("resetVerseProgressSchema", () => {
+  it("accepts a positive int verseId", () => {
+    expect(() => resetVerseProgressSchema.parse({ verseId: 42 })).not.toThrow();
+  });
+
+  it.each([
+    { label: "verseId 0 rejected", patch: { verseId: 0 } },
+    { label: "verseId -1 rejected", patch: { verseId: -1 } },
+    { label: "verseId float rejected", patch: { verseId: 1.5 } },
+    { label: "verseId string rejected", patch: { verseId: "abc" } },
+  ])("$label", ({ patch }) => {
+    expect(() => resetVerseProgressSchema.parse(patch)).toThrow();
   });
 });
 

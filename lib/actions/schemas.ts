@@ -16,6 +16,10 @@ export const advanceLearnStepSchema = z.object({
   nextStep: z.number().int().min(0).max(5),
 });
 
+export const resetVerseProgressSchema = z.object({
+  verseId: positiveInt,
+});
+
 const nonEmptyTrimmed = (max: number) =>
   z
     .string()
@@ -58,6 +62,7 @@ export const updateProfileSchema = z.object({
 
 export type SubmitReviewInput = z.infer<typeof submitReviewSchema>;
 export type AdvanceLearnStepInput = z.infer<typeof advanceLearnStepSchema>;
+export type ResetVerseProgressInput = z.infer<typeof resetVerseProgressSchema>;
 export type CreateEventInput = z.infer<typeof createEventSchema>;
 export type UpdateEventInput = z.infer<typeof updateEventSchema>;
 export type DeleteEventInput = z.infer<typeof deleteEventSchema>;

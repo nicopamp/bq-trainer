@@ -90,7 +90,7 @@ export function gradeTypeOut(input: string, target: string): GradeResult {
   if (targetWords.length === 0) return { pass: true, accuracy: 1, wordResults: [] };
   const wordResults = targetWords.map((word, i) => ({
     word: originalWords[i] ?? word,
-    correct: inputWords[i] === word,
+    correct: inputWords[i] !== undefined && (inputWords[i] === word || fuzzyWordMatch(inputWords[i], word)),
   }));
   const correct = wordResults.filter((r) => r.correct).length;
   // Extra input words beyond target count against accuracy (strict word-perfect)

@@ -44,11 +44,11 @@ export function TypeOutDrillMode({ header, item, vref, onResult, shortcuts }: Ty
 
       <div className="screen-scroll" style={{ padding: "0 22px", position: "relative", zIndex: 1 }}>
         {gradeResult && (
-          <div className="card" style={{ padding: "16px 18px", marginBottom: 14 }}>
-            <div className="eyebrow" style={{ marginBottom: 8 }}>original</div>
+          <div className="card" style={{ padding: "12px 16px", marginBottom: 10 }}>
+            <div className="eyebrow" style={{ marginBottom: 6, fontSize: 10 }}>original</div>
             <div style={{ display: "flex", flexWrap: "wrap", gap: 4 }}>
               {gradeResult.wordResults.map(({ word, correct }, i) => (
-                <span key={i} className="t-display" style={{ fontSize: 16, color: correct ? "var(--leaf-500)" : "var(--rust-500)", lineHeight: 1.5 }}>{word}</span>
+                <span key={i} className="t-display" style={{ fontSize: 15, color: correct ? "var(--leaf-500)" : "var(--rust-500)", lineHeight: 1.5 }}>{word}</span>
               ))}
             </div>
           </div>
@@ -61,20 +61,20 @@ export function TypeOutDrillMode({ header, item, vref, onResult, shortcuts }: Ty
           placeholder="Type the verse from memory…"
           rows={6}
           style={{
-            width: "100%", padding: "16px 18px",
+            width: "100%", padding: "12px 16px",
             background: "var(--paper)", border: "1px solid var(--hairline)",
-            borderRadius: "var(--r-lg)", fontSize: 18,
+            borderRadius: "var(--r-lg)", fontSize: 15,
             fontFamily: "var(--font-display)", lineHeight: 1.5,
             color: "var(--ink)", resize: "none", outline: "none",
           }}
         />
 
         {gradeResult && (
-          <div style={{ marginTop: 14, padding: "14px 18px", borderRadius: "var(--r-md)", background: gradeResult.pass ? "var(--leaf-500)" : "var(--rust-500)", color: "#fff" }}>
-            <div style={{ fontWeight: 600, marginBottom: 8 }}>{Math.round(gradeResult.accuracy * 100)}% accuracy</div>
-            <div style={{ display: "flex", gap: 8 }}>
+          <div style={{ marginTop: 10, padding: "12px 16px", borderRadius: "var(--r-lg)", background: gradeResult.pass ? "var(--leaf-500)" : "var(--rust-500)", color: "#fff" }}>
+            <div style={{ fontSize: 13, fontWeight: 600, marginBottom: 8 }}>{Math.round(gradeResult.accuracy * 100)}% accuracy</div>
+            <div style={{ display: "flex", gap: 6 }}>
               {(["Again", "Hard", "Good", "Easy"] as const).map((label, i) => (
-                <button key={label} onClick={() => onResult((i + 1) as 1 | 2 | 3 | 4)} className="btn btn-sm" style={{ flex: 1, background: "rgba(255,255,255,.18)", color: "#fff", border: "1px solid rgba(255,255,255,.3)" }}>
+                <button key={label} onClick={() => onResult((i + 1) as 1 | 2 | 3 | 4)} style={{ flex: 1, padding: "7px 4px", fontSize: 13, fontFamily: "var(--font-body)", fontWeight: 500, background: "rgba(255,255,255,.18)", color: "#fff", border: "1px solid rgba(255,255,255,.3)", borderRadius: "var(--r-md)", cursor: "pointer" }}>
                   {label}
                 </button>
               ))}

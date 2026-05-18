@@ -56,6 +56,17 @@ describe("gradeTypeOut", () => {
     expect(result.accuracy).toBe(0);
   });
 
+  it("1-2 letter typo on a long word counts as correct (fuzzy match)", () => {
+    // "theopholis" vs "theophilus" — 2-char edit distance on a 10-char word
+    const result = gradeTypeOut(
+      "The former treatise have I made O theopholis of all",
+      "The former treatise have I made O Theophilus of all",
+    );
+    const theophilusEntry = result.wordResults.find((r) => r.word === "Theophilus");
+    expect(theophilusEntry?.correct).toBe(true);
+    expect(result.pass).toBe(true);
+  });
+
   it("wordResults preserve original capitalization and punctuation for display", () => {
     const result = gradeTypeOut("in the beginning", "In the beginning,");
     expect(result.wordResults[0].word).toBe("In");

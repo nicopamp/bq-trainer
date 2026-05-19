@@ -21,11 +21,23 @@ setup("create test user", async () => {
   }
 
   // Create a fresh test user with email already confirmed
-  const { error } = await admin.auth.admin.createUser({
+  const { data: created, error } = await admin.auth.admin.createUser({
     email: TEST_EMAIL,
     password: TEST_PASSWORD,
     email_confirm: true,
   });
 
-  if (error) throw new Error(`Failed to create test user: ${error.message}`);
+  if (error || !created.user) throw new Error(`Failed to create test user: ${error?.message}`);
+
+  // Seed a profile row so /home doesn't redirect to /onboarding
+  const { error: profileError } = await admin
+    .from("profiles")
+    .insert({
+      user_id: created.user.id,
+      full_name: "E2E Test User",
+      quiz_category: "teen",
+      church: "E2E Church",
+    });
+
+  if (profileError) throw new Error(`Failed to seed profile: ${profileError.message}`);
 });

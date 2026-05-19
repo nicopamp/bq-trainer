@@ -13,8 +13,10 @@ setup("create test user", async () => {
     { auth: { autoRefreshToken: false, persistSession: false } }
   );
 
-  // Delete any existing test user so we start clean
-  const { data: { users } } = await admin.auth.admin.listUsers();
+  // Delete any existing test user so we start clean.
+  // listUsers is paginated (default 50); use perPage: 1000 to scan all users
+  // so a leftover user from a prior run is always found and removed.
+  const { data: { users } } = await admin.auth.admin.listUsers({ perPage: 1000 });
   const existing = users.find((u) => u.email === TEST_EMAIL);
   if (existing) {
     await admin.auth.admin.deleteUser(existing.id);

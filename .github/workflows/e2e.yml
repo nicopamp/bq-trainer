@@ -1,0 +1,38 @@
+name: E2E
+
+# Dormant — guarded with `if: false` until secrets are provisioned.
+#
+# To activate:
+#   1. Add these secrets to the GitHub repo (pointing to the PREVIEW Supabase project, never production):
+#      - SUPABASE_SERVICE_ROLE_KEY
+#      - NEXT_PUBLIC_SUPABASE_URL
+#      - NEXT_PUBLIC_SUPABASE_ANON_KEY
+#   2. Remove the `if: false` line from the `e2e` job below.
+
+on:
+  pull_request:
+    branches: [release]
+
+jobs:
+  e2e:
+    if: false
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps
+
+      - name: Run E2E tests
+        run: npm run test:e2e
+        env:
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}

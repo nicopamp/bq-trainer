@@ -43,6 +43,16 @@ setup("create test user", async () => {
       { user_id: userId, full_name: "E2E Test User", quiz_category: "TBQ", church: "E2E Church" },
       { onConflict: "user_id" }
     );
-
   if (profileError) throw new Error(`Failed to upsert profile: ${profileError.message}`);
+
+  // Reset verse state so every test run starts from a known 'new' baseline.
+  // Delete existing rows, then re-seed via the RPC (same logic the home page uses).
+  const { error: deleteError } = await admin
+    .from("user_verses")
+    .delete()
+    .eq("user_id", userId);
+  if (deleteError) throw new Error(`Failed to reset user_verses: ${deleteError.message}`);
+
+  const { error: seedError } = await admin.rpc("ensure_user_verses", { p_user_id: userId });
+  if (seedError) throw new Error(`Failed to seed user_verses: ${seedError.message}`);
 });

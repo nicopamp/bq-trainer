@@ -25,5 +25,5 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Onboarding walkthrough for first-run users
 - KJV text for Acts 1–9 seeded via `npm run seed`
 
-[Unreleased]: https://github.com/nicopamp/bq-trainer/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/nicopamp/bq-trainer/compare/v0.1.0...release
 [0.1.0]: https://github.com/nicopamp/bq-trainer/releases/tag/v0.1.0

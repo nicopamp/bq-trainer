@@ -35,7 +35,7 @@ setup("create test user", async () => {
     .insert({
       user_id: created.user.id,
       full_name: "E2E Test User",
-      quiz_category: "teen",
+      quiz_category: "TBQ",
       church: "E2E Church",
     });
 

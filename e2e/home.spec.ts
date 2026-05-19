@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Home screen", () => {
-  test("loads and shows Acts heatmap", async ({ page }) => {
+  test("loads and shows Acts heatmap @smoke", async ({ page }) => {
     await page.goto("/home");
     await expect(page.getByRole("heading", { name: "Acts" })).toBeVisible();
     await expect(page.getByText("Mastery · by verse")).toBeVisible();
@@ -20,7 +20,7 @@ test.describe("Home screen", () => {
     await expect(page.getByRole("link", { name: "Settings" })).toBeVisible();
   });
 
-  test("chapter link navigates to chapter detail", async ({ page }) => {
+  test("chapter link navigates to chapter detail @smoke", async ({ page }) => {
     await page.goto("/home");
     await page.getByText("Ch. 1").click();
     await expect(page).toHaveURL(/\/chapter\/1/);

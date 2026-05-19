@@ -1,13 +1,15 @@
 name: E2E
 
-# Dormant — guarded with `if: false` until secrets are provisioned.
+# Dormant full E2E suite — guarded with `if: false`.
 #
-# To activate:
-#   1. Add these secrets to the GitHub repo (pointing to the PREVIEW Supabase project, never production):
-#      - SUPABASE_SERVICE_ROLE_KEY
-#      - NEXT_PUBLIC_SUPABASE_URL
-#      - NEXT_PUBLIC_SUPABASE_ANON_KEY
+# The PR smoke gate is handled by smoke.yml (runs @smoke tests on every PR).
+# This workflow will become the release/nightly full E2E suite (issue #124).
+#
+# To activate (issue #124):
+#   1. Confirm preview Supabase secrets are provisioned (see smoke.yml):
+#      - E2E_SUPABASE_URL, E2E_SUPABASE_ANON_KEY, E2E_SUPABASE_SERVICE_ROLE_KEY
 #   2. Remove the `if: false` line from the `e2e` job below.
+#   3. Add a scheduled trigger for nightly runs.
 
 on:
   pull_request:

@@ -1,0 +1,36 @@
+name: Smoke E2E
+
+# PR gate: runs the @smoke browser suite on every PR to staging (main) and
+# production (release). Uses the preview Supabase project — never production.
+#
+# Required secrets (preview Supabase project, Settings → Secrets → Actions):
+#   E2E_SUPABASE_URL             — preview project URL
+#   E2E_SUPABASE_ANON_KEY        — preview project anon key
+#   E2E_SUPABASE_SERVICE_ROLE_KEY — preview project service role key (setup only)
+
+on:
+  pull_request:
+    branches: [main, release]
+
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Install Playwright browsers
+        run: npx playwright install --with-deps chromium
+
+      - name: Run smoke E2E suite
+        run: npm run test:e2e:smoke
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.E2E_SUPABASE_SERVICE_ROLE_KEY }}

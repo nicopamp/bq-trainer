@@ -1,14 +1,14 @@
 import { test, expect } from "@playwright/test";
 
 test.describe("Learn flow", () => {
-  test("Read step shows verse text and listen button", async ({ page }) => {
+  test("Read step shows verse text and listen button @smoke", async ({ page }) => {
     await page.goto("/learn/3/6");
     await expect(page.getByText("Meet the verse")).toBeVisible();
     await expect(page.getByText("Silver and gold have I none")).toBeVisible();
     await expect(page.getByRole("button", { name: /Listen/ })).toBeVisible();
   });
 
-  test("advancing from Read shows Chunk step", async ({ page }) => {
+  test("advancing from Read shows Chunk step @smoke", async ({ page }) => {
     await page.goto("/learn/3/6");
     await page.getByRole("button", { name: /chunk it up/i }).click();
     await expect(page.getByText("Build it phrase by phrase")).toBeVisible();

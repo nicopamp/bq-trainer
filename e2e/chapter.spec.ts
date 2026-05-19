@@ -7,7 +7,7 @@ test.describe("Chapter detail", () => {
     await expect(page.getByText("Chapter 3", { exact: true })).toBeVisible();
   });
 
-  test("verse links navigate to learn flow", async ({ page }) => {
+  test("verse links navigate to learn flow @smoke", async ({ page }) => {
     await page.goto("/chapter/3");
     await page.locator("a[href*='/learn/3/']").first().click();
     await expect(page).toHaveURL(/\/learn\/3\//);

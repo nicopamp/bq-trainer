@@ -22,9 +22,16 @@ npm run build        # production build
 npm run lint         # ESLint
 npm run type-check   # tsc --noEmit (no build artifacts)
 npm run seed         # fetch Acts 1–9 KJV from bible-api.com and upsert into Supabase
+npm test             # Vitest unit tests
+npm run test:e2e:smoke  # Playwright smoke suite (@smoke tests only) — needs preview Supabase env vars
+npm run test:e2e        # Playwright full E2E suite — needs preview Supabase env vars
 ```
 
-To run the seed script you also need `SUPABASE_SERVICE_ROLE_KEY` in `.env.local` (in addition to the anon key used at runtime).
+To run the seed script or E2E tests you also need env vars in `.env.local`:
+- `SUPABASE_SERVICE_ROLE_KEY` — preview Supabase service role key (never production)
+- `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` pointing at the preview Supabase project
+
+**E2E test classification:** Tests in `./e2e/` that cover the critical path (auth redirect, home load, home→chapter navigation, chapter→Learn Flow, Learn Flow render+advance) are tagged `@smoke` in their title. These run as the PR gate via `smoke.yml`. Broader tests run via the full `test:e2e` command (release/nightly, issue #124).
 
 ## Standards
 

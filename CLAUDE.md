@@ -4,12 +4,14 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Git workflow
 
-**Never commit directly to `main`.** Always work on a branch and open a PR. The `check` CI job (lint + type-check + build) must pass before merging. Branch protection enforces this — a direct push to main broke the Vercel production build in the past.
+**Branch model:** `main` is staging (deploys to the Vercel staging URL). `release` is production (deploys to `bq-trainer.bridgeviewchristian.com`). Day-to-day PRs target `main`. Release PRs (`main` → `release`) are opened only after manually smoke-testing staging.
+
+**Never commit directly to `main` or `release`.** Always work on a branch and open a PR. The `check` and `test` CI jobs must pass before merging. Branch protection enforces this — a direct push to main broke the Vercel production build in the past.
 
 Workflow for every task:
 1. `git checkout -b <branch-name>` before making any changes
 2. Commit on the branch
-3. `gh pr create` to open a PR
+3. `gh pr create` to open a PR (targeting `main`)
 4. Wait for CI to pass, then merge
 
 ## Commands
@@ -88,11 +90,12 @@ Releases are batched — cut when a meaningful feature set is complete, not on e
 **Between releases:** Add entries to the `[Unreleased]` section of `CHANGELOG.md` as PRs merge. Use Keep a Changelog categories: `Added`, `Changed`, `Fixed`, `Removed`.
 
 **To cut a release:**
-1. Open a release PR on a branch (e.g. `release-v1.1.0`)
-2. In `CHANGELOG.md`: rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD`, add a new empty `[Unreleased]` section above it, and update the comparison links at the bottom
-3. Bump `"version"` in `package.json` to match
-4. Merge the PR (CI must pass)
-5. After merge: `gh release create vX.Y.Z --title "vX.Y.Z" --notes "$(sed -n '/^## \[X.Y.Z\]/,/^## \[/p' CHANGELOG.md | head -n -1)"`
+1. Manually smoke-test the staging URL (the `main` Vercel deployment) — verify the golden path works end-to-end before opening a release PR
+2. Open a release PR from `main` → `release` (e.g. branch `release-v1.1.0`)
+3. In `CHANGELOG.md`: rename `[Unreleased]` to `[X.Y.Z] - YYYY-MM-DD`, add a new empty `[Unreleased]` section above it, and update the comparison links at the bottom
+4. Bump `"version"` in `package.json` to match
+5. Merge the PR into `release` (CI must pass)
+6. After merge: `gh release create vX.Y.Z --title "vX.Y.Z" --notes "$(sed -n '/^## \[X.Y.Z\]/,/^## \[/p' CHANGELOG.md | head -n -1)"`
 
 Or more simply: `gh release create vX.Y.Z` and paste the `CHANGELOG.md` section as the release notes.
 

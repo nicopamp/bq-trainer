@@ -35,3 +35,6 @@ yarn-error.log*
 
 # supabase CLI temp files
 /supabase/.temp/
+
+# vitest coverage output
+/coverage/

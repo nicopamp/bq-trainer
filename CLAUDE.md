@@ -23,6 +23,7 @@ npm run lint         # ESLint
 npm run type-check   # tsc --noEmit (no build artifacts)
 npm run seed         # fetch Acts 1–9 KJV from bible-api.com and upsert into Supabase
 npm test             # Vitest unit tests
+npm run test:coverage   # Vitest unit tests + coverage report (non-blocking signal; see docs/standards/qa-signals.md)
 npm run test:e2e:smoke  # Playwright smoke suite (@smoke tests only) — needs preview Supabase env vars
 npm run test:e2e        # Playwright full E2E suite — needs preview Supabase env vars
 ```

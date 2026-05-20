@@ -1,40 +1,41 @@
 name: E2E
 
-# Dormant full E2E suite — guarded with `if: false`.
+# Full E2E suite — runs on release PRs and on a nightly schedule.
 #
-# The PR smoke gate is handled by smoke.yml (runs @smoke tests on every PR).
-# This workflow will become the release/nightly full E2E suite (issue #124).
+# Separate from smoke.yml which runs @smoke tests on every PR to main/release.
+# This workflow runs the broader test suite and does not gate day-to-day PRs.
 #
-# To activate (issue #124):
-#   1. Confirm preview Supabase secrets are provisioned (see smoke.yml):
-#      - E2E_SUPABASE_URL, E2E_SUPABASE_ANON_KEY, E2E_SUPABASE_SERVICE_ROLE_KEY
-#   2. Remove the `if: false` line from the `e2e` job below.
-#   3. Add a scheduled trigger for nightly runs.
+# Required secrets (preview Supabase project — never production):
+#   E2E_SUPABASE_URL             — preview project URL
+#   E2E_SUPABASE_ANON_KEY        — preview project anon key
+#   E2E_SUPABASE_SERVICE_ROLE_KEY — preview project service role key (setup only)
 
 on:
   pull_request:
     branches: [release]
+  schedule:
+    # Nightly at 02:00 UTC
+    - cron: "0 2 * * *"
 
 jobs:
   e2e:
-    if: false
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v4
 
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - run: npm ci
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps
+        run: npx playwright install --with-deps chromium
 
-      - name: Run E2E tests
+      - name: Run full E2E suite
         run: npm run test:e2e
         env:
-          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
-          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
-          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.E2E_SUPABASE_SERVICE_ROLE_KEY }}

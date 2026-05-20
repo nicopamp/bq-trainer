@@ -11,6 +11,7 @@
     "seed": "npx tsx scripts/seed-verses.ts",
     "generate-audio": "npx tsx scripts/generate-audio.ts",
     "test": "vitest run",
+    "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "test:e2e": "playwright test",
     "test:e2e:smoke": "playwright test --grep @smoke",
@@ -30,12 +31,14 @@
     "postcss": "^8.5.10"
   },
   "devDependencies": {
+    "@ai-hero/sandcastle": "^0.5.10",
     "@eslint/eslintrc": "^3.3.5",
     "@playwright/test": "^1.60.0",
     "@testing-library/react": "^16.3.2",
     "@types/node": "^22.19.19",
     "@types/react": "^19.1.4",
     "@types/react-dom": "^19.1.2",
+    "@vitest/coverage-v8": "^4.1.7",
     "dotenv": "^17.4.2",
     "eslint": "^9.26.0",
     "eslint-config-next": "^15.3.2",

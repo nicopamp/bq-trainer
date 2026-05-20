@@ -56,3 +56,32 @@ jobs:
           ec=$?
           set -e
           [ $ec -eq 1 ]
+
+  # ── Non-blocking QA signals ──────────────────────────────────────────────
+  # These steps produce visibility artifacts but never block merges.
+  # Failures here are investigated separately; they do not gate PRs.
+  qa-signals:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Coverage report (informational)
+        run: npm run test:coverage
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-report
+          path: coverage/
+          retention-days: 14
+
+      - name: Dependency audit (informational)
+        run: npm audit || true

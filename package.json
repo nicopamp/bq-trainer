@@ -19,12 +19,12 @@
   },
   "dependencies": {
     "@supabase/ssr": "^0.10.3",
-    "@supabase/supabase-js": "^2.49.8",
+    "@supabase/supabase-js": "^2.106.1",
     "next": "^16.2.6",
-    "openai": "^6.37.0",
+    "openai": "^6.39.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",
-    "ts-fsrs": "^5.3.3",
+    "ts-fsrs": "^5.4.1",
     "zod": "^4.4.3"
   },
   "overrides": {

@@ -9,7 +9,7 @@ import { BottomNav } from "@/components/ui/BottomNav";
 import type { VerseState } from "@/lib/supabase/types";
 import { getUserVerseStates, getStreak, getWeeklyReviews, getActiveBook, getBookChapterCounts, getProfile } from "@/lib/supabase/queries";
 import { getNextEvent, getReadinessSummary, getDaysUntil, isEventUpcoming } from "@/lib/events";
-import { deriveVerseProgress, allocateDrillModes, findNextLearnVerse, calculateRecallRate } from "@/lib/home";
+import { deriveVerseProgress, DRILL_MODE_LABELS, findNextLearnVerse, calculateRecallRate } from "@/lib/home";
 
 const MINI_BAR_STATES: VerseState[] = ["mastered", "review", "learning", "new", "stale"];
 const MINI_BAR_COLORS: Record<VerseState, string> = {
@@ -50,7 +50,6 @@ export default async function HomePage() {
     : null;
 
   const { verseMap, dueCount, masteredCount } = deriveVerseProgress(userVerses);
-  const drillModes = allocateDrillModes(dueCount);
   const recallRate = calculateRecallRate(weekReviews);
   const nextLearn = findNextLearnVerse(verseMap, CHAPTER_COUNTS);
   const nextLearnChapter = nextLearn?.chapter ?? null;
@@ -198,10 +197,9 @@ export default async function HomePage() {
                       <div className="t-display" style={{ fontSize: 28, lineHeight: 1.05, fontWeight: 500, marginBottom: 4 }}>{dueCount} verses due</div>
                       <div style={{ fontSize: 13, color: "rgba(255,255,255,0.65)", marginBottom: 16 }}>~{Math.ceil(dueCount * 0.6)} min · mixed drill modes</div>
                       <div style={{ display: "flex", gap: 6, marginBottom: 18, flexWrap: "wrap" }}>
-                        {drillModes.map(([k, n]) => (
+                        {DRILL_MODE_LABELS.map((k) => (
                           <div key={k} style={{ display: "inline-flex", alignItems: "center", gap: 6, padding: "5px 10px", borderRadius: 999, background: "rgba(255,255,255,0.08)", border: "1px solid rgba(255,255,255,0.12)", fontSize: 12 }}>
                             <span style={{ color: "rgba(255,255,255,0.7)" }}>{k}</span>
-                            <span className="t-mono" style={{ color: "var(--saffron-300)" }}>{n}</span>
                           </div>
                         ))}
                       </div>
@@ -279,7 +277,7 @@ export default async function HomePage() {
                     <div className="t-display" style={{ fontSize: 18, lineHeight: 1, color: "var(--saffron-700)" }}>{nextLearnChapter}:{nextLearnVerse}</div>
                   </div>
                   <div style={{ flex: 1, minWidth: 0 }}>
-                    <div className="t-display-italic" style={{ fontSize: 14, color: "var(--ink-soft)", lineHeight: 1.35 }}>First verse in {activeBook} {nextLearnChapter}</div>
+                    <div className="t-display-italic" style={{ fontSize: 14, color: "var(--ink-soft)", lineHeight: 1.35 }}>Ch. {nextLearnChapter} · verse {nextLearnVerse}</div>
                     <div style={{ fontSize: 12, color: "var(--ink-muted)", marginTop: 2 }}>~2 min · 5 steps</div>
                   </div>
                   <Icon name="chevron-right" size={18} color="var(--ink-muted)" />

@@ -123,11 +123,13 @@ function DrillHeader({ idx, total, progress, onBack }: {
 }
 
 // ── Session complete ───────────────────────────────────────────────
-function SessionComplete({ results, total, onBack }: {
-  results: { grade: number; mode: string }[]; total: number; onBack: () => void;
+function SessionComplete({ results, onBack }: {
+  results: { grade: number; mode: string }[]; onBack: () => void;
 }) {
+  // Skipped items never enter results, so stats reflect only graded reviews
+  const reviewed = results.length;
   const goodCount = results.filter((r) => r.grade >= 3).length;
-  const accuracy = Math.round((goodCount / total) * 100);
+  const accuracy = reviewed > 0 ? Math.round((goodCount / reviewed) * 100) : 0;
 
   return (
     <div className="bqt-screen" style={{ justifyContent: "center" }}>
@@ -141,14 +143,14 @@ function SessionComplete({ results, total, onBack }: {
           <div className="eyebrow" style={{ color: "var(--saffron-700)", marginBottom: 8 }}>session complete</div>
           <div className="t-display" style={{ fontSize: 32, lineHeight: 1.1 }}>Well done!</div>
           <div style={{ fontSize: 14, color: "var(--ink-muted)", marginTop: 8 }}>
-            {total} verse{total !== 1 ? "s" : ""} reviewed
+            {reviewed} verse{reviewed !== 1 ? "s" : ""} reviewed
           </div>
         </div>
 
         <div className="card" style={{ padding: 20, width: "100%" }}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 0 }}>
             {[
-              [total, "reviewed"],
+              [reviewed, "reviewed"],
               [goodCount, "correct"],
               [accuracy + "%", "accuracy"],
             ].map(([v, l], i) => (
@@ -177,8 +179,8 @@ export function DrillClient({ items }: Props) {
 
   const shortcutRef = useRef<ShortcutHandlers>({ grade: null, reveal: null });
 
-  const handleResultRef = useRef(session.handleResult);
-  handleResultRef.current = session.handleResult;
+  const skipRef = useRef(session.skip);
+  skipRef.current = session.skip;
 
   const prevIdx = useRef(-1);
   if (prevIdx.current !== session.idx) {
@@ -194,7 +196,7 @@ export function DrillClient({ items }: Props) {
         shortcutRef.current.reveal?.();
       } else if (e.key === "ArrowDown") {
         e.preventDefault();
-        handleResultRef.current(1);
+        skipRef.current();
       } else if (e.key === "1") shortcutRef.current.grade?.(1);
       else if (e.key === "2") shortcutRef.current.grade?.(2);
       else if (e.key === "3") shortcutRef.current.grade?.(3);
@@ -205,23 +207,26 @@ export function DrillClient({ items }: Props) {
   }, []);
 
   if (session.done) {
-    return <SessionComplete results={session.results} total={session.total} onBack={() => router.push("/home")} />;
+    return <SessionComplete results={session.results} onBack={() => router.push("/home")} />;
   }
 
   const { current, idx, total, progress, vref, modeProgress, handleResult } = session;
+
+  // Modes are assigned client-side after mount; render nothing during SSR/first paint
+  if (!current) return null;
 
   const header = (
     <DrillHeader idx={idx} total={total} progress={progress} onBack={() => router.back()} />
   );
 
-  const modeProps = { key: idx, header, item: current, vref, onResult: handleResult, shortcuts: shortcutRef as ShortcutRef };
+  const modeProps = { header, item: current, vref, onResult: handleResult, shortcuts: shortcutRef as ShortcutRef };
 
   let modeContent: React.ReactNode;
   switch (current.mode) {
-    case "audio":      modeContent = <AudioDrillMode    {...modeProps} />; break;
-    case "finish_it":  modeContent = <FinishItDrillMode {...modeProps} />; break;
-    case "type_out":   modeContent = <TypeOutDrillMode  {...{ ...modeProps, onResult: (g: 1|2|3|4) => handleResult(g) }} />; break;
-    case "ref_to_verse": modeContent = <RefToVerseDrillMode {...modeProps} />; break;
+    case "audio":      modeContent = <AudioDrillMode    key={idx} {...modeProps} />; break;
+    case "finish_it":  modeContent = <FinishItDrillMode key={idx} {...modeProps} />; break;
+    case "type_out":   modeContent = <TypeOutDrillMode  key={idx} {...modeProps} onResult={(g: 1|2|3|4) => handleResult(g)} />; break;
+    case "ref_to_verse": modeContent = <RefToVerseDrillMode key={idx} {...modeProps} />; break;
   }
 
   return (

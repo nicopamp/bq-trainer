@@ -2,7 +2,7 @@
  * Grading utilities for drill modes.
  *
  * Voice modes use ASR Tolerance (word-overlap, lenient) per ADR-0001.
- * Type-out uses Word-Perfect (strict character match) per ADR-0001.
+ * Type-out uses strict word-overlap (≥ 95%, binary pass/fail) per ADR-0001.
  * gradeAttempt() is the single dispatch point — callers need not know which grader to call.
  */
 

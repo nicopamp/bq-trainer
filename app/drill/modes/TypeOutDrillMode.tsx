@@ -37,7 +37,7 @@ export function TypeOutDrillMode({ header, item, vref, onResult, shortcuts }: Ty
         <div className="eyebrow" style={{ color: "var(--saffron-700)" }}>Type out</div>
         <div className="t-display" style={{ fontSize: 26, lineHeight: 1.1, marginTop: 2 }}>Type the full verse</div>
         <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 12px", background: "var(--ink)", color: "#fff", borderRadius: 999, marginTop: 8 }}>
-          <div className="t-mono" style={{ fontSize: 10, color: "var(--saffron-300)" }}>ACTS</div>
+          <div className="t-mono" style={{ fontSize: 10, color: "var(--saffron-300)" }}>{item.book.toUpperCase()}</div>
           <div className="t-display" style={{ fontSize: 14, fontStyle: "italic" }}>{vref}</div>
         </div>
       </div>

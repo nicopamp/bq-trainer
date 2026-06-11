@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { allocateDrillModes, findNextLearnVerse, deriveVerseProgress, getHeatmapVerseHref } from "@/lib/home";
+import { findNextLearnVerse, deriveVerseProgress, getHeatmapVerseHref } from "@/lib/home";
 import type { UserVerseStateRow } from "@/lib/supabase/queries";
 import type { VerseState } from "@/lib/supabase/types";
 
@@ -11,24 +11,6 @@ function row(
 ): UserVerseStateRow {
   return { verse_id: chapter * 100 + verse, state, due_at, verses: { chapter, verse } };
 }
-
-describe("allocateDrillModes", () => {
-  it("returns empty array for 0 due verses", () => {
-    expect(allocateDrillModes(0)).toEqual([]);
-  });
-
-  it("returns all four modes with positive counts that sum to at least dueCount", () => {
-    const result = allocateDrillModes(10);
-    const modes = result.map(([mode]) => mode);
-    expect(modes).toContain("audio");
-    expect(modes).toContain("finish-it");
-    expect(modes).toContain("type out");
-    expect(modes).toContain("ref → verse");
-    result.forEach(([, n]) => expect(n).toBeGreaterThan(0));
-    const total = result.reduce((sum, [, n]) => sum + n, 0);
-    expect(total).toBeGreaterThanOrEqual(10);
-  });
-});
 
 describe("findNextLearnVerse", () => {
   it("skips a fully-learned chapter and returns first verse of next chapter", () => {

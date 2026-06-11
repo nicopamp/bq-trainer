@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import { useState, useEffect, useCallback } from "react";
 import { submitReview } from "@/lib/actions/reviews";
 import type { DrillMode } from "@/lib/supabase/types";
 import { shuffleRotation } from "@/lib/drillRotation";
@@ -34,7 +34,8 @@ export interface ModeProgress {
 }
 
 export interface DrillSession {
-  current: DrillItem;
+  /** undefined until modes are assigned on the client (and after the last item) */
+  current: DrillItem | undefined;
   idx: number;
   total: number;
   progress: number;
@@ -43,6 +44,8 @@ export interface DrillSession {
   done: boolean;
   modeProgress: ModeProgress[];
   handleResult: (grade: 1 | 2 | 3 | 4, transcript?: string, accuracy?: number) => Promise<void>;
+  /** Advance without recording a review (true skip — no FSRS impact). */
+  skip: () => void;
 }
 
 export function useDrillSession(items: DrillItemInput[]): DrillSession {
@@ -50,15 +53,28 @@ export function useDrillSession(items: DrillItemInput[]): DrillSession {
   const [done, setDone] = useState(false);
   const [results, setResults] = useState<DrillSessionResult[]>([]);
 
-  const [orderedItems] = useState<DrillItem[]>(() => {
+  // Mode assignment reads localStorage and shuffles, so it must run only on the
+  // client after mount — in render it would crash SSR (no localStorage) and the
+  // random order would never match between server and client (hydration mismatch).
+  const [orderedItems, setOrderedItems] = useState<DrillItem[]>([]);
+  useEffect(() => {
     const order = localStorage.getItem("bqt_drill_order") ?? "mixed";
     const rotation = shuffleRotation(order) as Mode[];
-    return items.map((item, i) => ({ ...item, mode: rotation[i % rotation.length] }));
-  });
+    setOrderedItems(items.map((item, i) => ({ ...item, mode: rotation[i % rotation.length] })));
+  }, [items]);
 
   const current = orderedItems[idx];
 
+  const advance = useCallback(() => {
+    if (idx + 1 >= orderedItems.length) {
+      setDone(true);
+    } else {
+      setIdx(idx + 1);
+    }
+  }, [idx, orderedItems.length]);
+
   const handleResult = useCallback(async (grade: 1 | 2 | 3 | 4, transcript?: string, accuracy?: number) => {
+    if (!current) return;
     setResults((r) => [...r, { grade, mode: current.mode }]);
 
     await submitReview({
@@ -69,12 +85,8 @@ export function useDrillSession(items: DrillItemInput[]): DrillSession {
       accuracy,
     });
 
-    if (idx + 1 >= orderedItems.length) {
-      setDone(true);
-    } else {
-      setIdx(idx + 1);
-    }
-  }, [current, idx, orderedItems.length]);
+    advance();
+  }, [current, advance]);
 
   // Derive per-mode progress in first-appearance order
   const seenModes: Mode[] = [];
@@ -96,11 +108,12 @@ export function useDrillSession(items: DrillItemInput[]): DrillSession {
     current,
     idx,
     total: orderedItems.length,
-    progress: idx / orderedItems.length,
-    vref: `${current.chapter}:${current.verseNum}`,
+    progress: orderedItems.length > 0 ? idx / orderedItems.length : 0,
+    vref: current ? `${current.chapter}:${current.verseNum}` : "",
     results,
     done,
     modeProgress,
     handleResult,
+    skip: advance,
   };
 }

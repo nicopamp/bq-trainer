@@ -33,19 +33,12 @@ export function deriveVerseProgress(rows: UserVerseStateRow[], now = new Date())
   return { verseMap, dueCount, masteredCount };
 }
 
-const DRILL_MODE_SPLITS: Array<[string, number]> = [
-  ["audio", 0.35],
-  ["finish-it", 0.4],
-  ["type out", 0.15],
-  ["ref → verse", 0.1],
-];
-
-/** Allocate due verses across drill modes using the canonical session split. */
-export function allocateDrillModes(dueCount: number): Array<[string, number]> {
-  return DRILL_MODE_SPLITS
-    .map(([mode, frac]): [string, number] => [mode, Math.ceil(dueCount * frac)])
-    .filter(([, n]) => n > 0);
-}
+/**
+ * Display labels for the four drill modes, shown on the home CTA.
+ * The session assigns modes round-robin from a shuffled rotation
+ * (lib/drillRotation.ts), so per-mode counts aren't knowable up front.
+ */
+export const DRILL_MODE_LABELS = ["audio", "finish-it", "type out", "ref → verse"] as const;
 
 /** Find the first verse the user hasn't started learning, in chapter/verse order. */
 export function findNextLearnVerse(

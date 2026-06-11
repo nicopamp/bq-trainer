@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Icon } from "@/components/ui/Icon";
 import { speakCue, stopSpeaking } from "@/lib/tts";
+import { generateRefChoices } from "@/lib/refChoices";
 import { useVoiceGrading } from "@/lib/useVoiceGrading";
 import type { DrillModeProps } from "../drillTypes";
 
@@ -20,16 +21,9 @@ export function AudioDrillMode({ header, item, vref, onResult, shortcuts }: Dril
   const remainder = item.text.slice(cueText.length).trim();
   const fullVref = `${item.book} ${vref}`;
 
-  const [choices] = useState<string[]>(() => {
-    const ch = item.chapter;
-    const v = Number(item.verseNum);
-    const distractors = [
-      `${item.book} ${ch}:${v === 1 ? 2 : v - 1}`,
-      `${item.book} ${ch === 1 ? 2 : ch - 1}:${v}`,
-      `${item.book} ${ch + 1 > 9 ? ch - 1 : ch + 1}:${Math.max(1, v - 2)}`,
-    ];
-    return [fullVref, ...distractors].sort(() => Math.random() - 0.5);
-  });
+  const [choices] = useState<string[]>(() =>
+    generateRefChoices(item.book, item.chapter, Number(item.verseNum))
+  );
 
   const { start, isListening, transcript, gradeResult, autoGrade, voiceUnavailable, showManualGrade } =
     useVoiceGrading(remainder || item.text);

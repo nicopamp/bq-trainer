@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+- Drill `↓` shortcut is now a true skip (advances without recording an *Again* review); session-complete stats count only graded reviews
+- Home review CTA shows the four drill-mode names without invented per-mode counts
+- Audio Mode multiple-choice distractors are generated without duplicates and without the hardcoded 9-chapter cap (`lib/refChoices.ts`)
+
+### Fixed
+- `/drill` no longer crashes server rendering (`localStorage` read moved out of render; also fixes the hydration mismatch from shuffling during SSR)
+- Finish-it and Type-out reference badges show the verse's actual book instead of hardcoded "ACTS"
+- "Up next to learn" card on mobile shows the real chapter/verse instead of "First verse in …"
+- Pinch-zoom is no longer blocked (`maximumScale: 1` removed from viewport)
+
 ## [1.0.0] - 2026-05-19
 
 ### Added

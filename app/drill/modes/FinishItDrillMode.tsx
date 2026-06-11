@@ -36,7 +36,7 @@ export function FinishItDrillMode({ header, item, vref, onResult, shortcuts }: D
 
       <div style={{ padding: "0 22px", marginBottom: 14, position: "relative", zIndex: 1 }}>
         <div style={{ display: "inline-flex", alignItems: "center", gap: 8, padding: "6px 12px", background: "var(--ink)", color: "#fff", borderRadius: 999 }}>
-          <div className="t-mono" style={{ fontSize: 10, color: "var(--saffron-300)", letterSpacing: "0.1em" }}>ACTS</div>
+          <div className="t-mono" style={{ fontSize: 10, color: "var(--saffron-300)", letterSpacing: "0.1em" }}>{item.book.toUpperCase()}</div>
           <div className="t-display" style={{ fontSize: 14, fontStyle: "italic" }}>{vref}</div>
         </div>
       </div>

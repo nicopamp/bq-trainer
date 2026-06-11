@@ -64,7 +64,7 @@ To run the seed script or E2E tests you also need env vars in `.env.local`:
 **Learn flow (5 steps):**
 `LearnReadClient` in `app/learn/.../LearnReadClient.tsx` tracks local step state. Each step is a separate inner component (`ReadStep`, `ChunkStep`, `TraceStep`, `RecallStep`, `GraduateStep`). Graduation calls `advanceLearnStep(verseId, 5)` which sets state → `review` and seeds initial FSRS fields.
 
-**Drill modes:** Audio (hear Verse Cue → complete verse aloud → identify reference; reference is multiple-choice in `learning` state, free-type in `review` state), Finish-it (shown opening words → speak the rest), Type-out (type full verse from memory), Ref-to-verse (given reference → recite full verse aloud). All live in `app/drill/DrillClient.tsx`. Voice grading uses the Web Speech API; fall back to manual grade buttons when unavailable.
+**Drill modes:** Audio (hear Verse Cue → complete verse aloud → identify reference; reference is multiple-choice in `learning` state, free-type in `review` state), Finish-it (shown opening words → speak the rest), Type-out (type full verse from memory), Ref-to-verse (given reference → recite full verse aloud). Each mode is a component in `app/drill/modes/`; `app/drill/DrillClient.tsx` orchestrates the session (sidebar, keyboard shortcuts, mode dispatch) on top of the `useDrillSession` hook. Voice grading uses the Web Speech API; fall back to manual grade buttons when unavailable.
 
 **FSRS state machine:**
 - `new` → `learning` on first learn step

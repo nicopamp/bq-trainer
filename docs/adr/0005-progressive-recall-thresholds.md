@@ -1,5 +1,7 @@
 # Progressive recall thresholds in the Learn Flow
 
+> **Amended 2026-06-11:** the implemented thresholds are **80% / 85% / 90%** (`RECALL_THRESHOLDS` in `lib/grading.ts`), not the 80/90/95 originally decided below. The final pass is capped at 0.90 because KJV archaic words ("treatise", "saith") are reliably misheard by ASR even when spoken correctly; proper-noun exclusion and fuzzy matching absorb most errors, and the 0.90 cap absorbs the rest. The progressive-curve rationale is unchanged.
+
 ## Context
 The Recall step (step 3 of the Learn Flow) requires 3 passing recitations before a verse Graduates. Pass/fail is determined by ASR Tolerance — word-overlap between the user's spoken transcript and the KJV target text.
 
